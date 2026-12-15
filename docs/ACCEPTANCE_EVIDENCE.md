@@ -59,4 +59,13 @@
 | Deployment result | Coolify deployment `hprtra12kxelnlogplekwheu` finished; app + DB `running:healthy`; `/api/health` `200 {"status":"ok","service":"sharehaus-shopify"}`, `/` `200` |
 | Co-tenant check | `studio.sharehaus.coffee`, `staging.sharehaus.coffee`, `zoomercrm.com` still return `200` |
 
+### Final release verification
+
+- GitHub webhook delivery for commit `d50b92c` returned HTTP `200`; Coolify auto-deployment `swsawnmrvjpvdb5cef4sxfdx` finished successfully (`is_webhook: true`).
+- Shopify app release `0.0.004` points `application_url` and auth callbacks at `https://shopify.sharehaus.coffee`.
+- Legacy dev preview was cleaned with `shopify app dev clean --store sharehaus-integration-test.myshopify.com`; the store restored the released app version.
+- With no local web server or tunnel running, Shopify Admin on `sharehaus-integration-test.myshopify.com` loaded the embedded app from `https://shopify.sharehaus.coffee/app?...` and rendered `Sharehaus is installed and authenticated as an embedded Shopify application`, the connected test store, and application metadata.
+- `https://shopify.sharehaus.coffee/api/health` returns `200` with `{"status":"ok","service":"sharehaus-shopify"}`; certificate verification `ssl_verify_result=0`.
+- Existing `studio.sharehaus.coffee`, `staging.sharehaus.coffee`, and `zoomercrm.com` continued returning `200`.
+
 Note: GitHub deploy keys are disabled for this public repository, so the Coolify deploy uses a dedicated SSH key stored in Coolify and registered as a GitHub account SSH key for the repository owner. Public App Store distribution has not been submitted; Shopify app configuration was updated to the live URL and released as app version `0.0.004`.
