@@ -1,0 +1,32 @@
+node_modules
+
+# macOS
+.DS_Store
+
+/.cache
+/build
+/app/build
+/public/build/
+/public/_dev
+/app/public/build
+.prisma
+.react-router/
+
+# Environment and local secrets (never commit)
+.env
+.env.*
+!.env.example
+.auth/
+*.local
+
+# Test and coverage artifacts
+coverage/
+test-results/
+playwright-report/
+
+# Shopify CLI local state created during app dev
+.shopify/*
+.shopify.lock
+
+# Extensions build output
+/extensions/*/dist

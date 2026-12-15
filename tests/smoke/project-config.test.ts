@@ -1,0 +1,111 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+
+const root = new URL("../../", import.meta.url);
+const read = (path: string) => readFileSync(new URL(path, root), "utf8");
+
+test("application metadata and version are synchronized", () => {
+  const pkg = JSON.parse(read("package.json"));
+  const lock = JSON.parse(read("package-lock.json"));
+
+  assert.equal(pkg.name, "sharehaus-shopify");
+  assert.match(pkg.version, /^0\.0\.\d{3}$/);
+  assert.equal(lock.packages[""].name, pkg.name);
+  assert.equal(lock.packages[""].version, pkg.version);
+  assert.equal(pkg.private, true);
+});
+
+test("Shopify app configuration links the existing Sharehaus registration", () => {
+  const config = read("shopify.app.toml");
+
+  assert.match(config, /client_id = "[0-9a-f]{32}"/);
+  assert.match(config, /name = "Sharehaus"/);
+  assert.match(config, /embedded = true/);
+  assert.match(config, /scopes = ""/);
+  assert.doesNotMatch(config, /write_products/);
+  assert.doesNotMatch(config, /Demo Source Info/);
+  assert.doesNotMatch(config, /\[events\]/);
+  assert.match(config, /topics = \[ "app\/uninstalled" \]/);
+  assert.match(config, /topics = \[ "app\/scopes_update" \]/);
+});
+
+test("Prisma is configured for PostgreSQL and owns only the session table", () => {
+  const schema = read("prisma/schema.prisma");
+  const migration = read(
+    "prisma/migrations/20261215190000_init_postgresql/migration.sql",
+  );
+
+  assert.match(schema, /provider = "postgresql"/);
+  assert.match(schema, /url\s+= env\("DATABASE_URL"\)/);
+  assert.match(schema, /model Session/);
+  assert.match(migration, /CREATE TABLE "Session"/);
+  assert.match(migration, /"expires" TIMESTAMP\(3\)/);
+  assert.doesNotMatch(migration, /DATETIME/);
+});
+
+test("environment template is non-secret and ignored env files are excluded", () => {
+  const example = read(".env.example");
+  const gitignore = read(".gitignore");
+
+  for (const name of [
+    "DATABASE_URL",
+    "SHOPIFY_API_KEY",
+    "SHOPIFY_API_SECRET",
+    "SHOPIFY_APP_URL",
+  ]) {
+    assert.match(example, new RegExp(`^${name}=`, "m"));
+  }
+  assert.match(
+    example,
+    /^SHOPIFY_API_SECRET="replace-with-shopify-client-secret"$/m,
+  );
+  assert.doesNotMatch(example, /2026/);
+  assert.match(gitignore, /^\.env$/m);
+  assert.match(gitignore, /^!\.env\.example$/m);
+});
+
+test("scaffold is independent of WordPress and removes template demo features", () => {
+  const pkg = JSON.parse(read("package.json"));
+  const dependencies = {
+    ...pkg.dependencies,
+    ...pkg.devDependencies,
+  };
+
+  assert.equal(
+    Object.keys(dependencies).some((name) => name.startsWith("@wordpress/")),
+    false,
+  );
+  assert.equal(existsSync(new URL("app/routes/app.additional.tsx", root)), false);
+  assert.equal(
+    existsSync(new URL("app/routes/webhooks.products.update.tsx", root)),
+    false,
+  );
+
+  const indexRoute = read("app/routes/app._index.tsx");
+  assert.match(indexRoute, /Scaffold ready/);
+  assert.doesNotMatch(indexRoute, /productCreate/);
+  assert.doesNotMatch(indexRoute, /Generate a product/);
+});
+
+test("documentation points at canonical Sharehaus governance and commands", () => {
+  const readme = read("README.md");
+  const agents = read("AGENTS.md");
+
+  for (const doc of [
+    "https://github.com/sharehaus/sharehaus-docs",
+    "COMMANDMENTS.md",
+    "MODULE_OWNERSHIP_AND_CONTRACTS.md",
+    "procedures/NEW_MODULE_SCAFFOLDING.md",
+  ]) {
+    assert.match(readme, new RegExp(doc.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  }
+  assert.match(readme, /PostgreSQL/);
+  assert.match(readme, /npm run build/);
+  assert.match(readme, /npm test/);
+  assert.match(agents, /COMMANDMENTS\.md/);
+  assert.match(agents, /npm run typecheck/);
+  assert.match(agents, /npm run lint/);
+  assert.match(agents, /npm test/);
+  assert.match(agents, /npm run build/);
+});
