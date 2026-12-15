@@ -13,7 +13,7 @@ COPY . .
 RUN npx prisma generate && npm run build && npm prune --omit=dev
 
 FROM node:22-alpine AS runtime
-RUN apk add --no-cache openssl
+RUN apk add --no-cache openssl curl
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000
 

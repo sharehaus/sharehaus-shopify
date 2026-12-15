@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.003 — 2026-12-15
+
+- Install `curl` in the runtime image so Coolify's HTTP health probe works
+  reliably (BusyBox wget failed against the IPv4-bound server via localhost).
+
 ## 0.0.002 — 2026-12-15
 
 - Added `/api/health` database-backed health endpoint and multi-stage non-root
