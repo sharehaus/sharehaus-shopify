@@ -22,6 +22,8 @@ test("Shopify app configuration links the existing Sharehaus registration", () =
   assert.match(config, /client_id = "[0-9a-f]{32}"/);
   assert.match(config, /name = "Sharehaus"/);
   assert.match(config, /embedded = true/);
+  assert.match(config, /application_url = "https:\/\/shopify\.sharehaus\.coffee"/);
+  assert.match(config, /https:\/\/shopify\.sharehaus\.coffee\/auth\/callback/);
   assert.match(config, /scopes = ""/);
   assert.doesNotMatch(config, /write_products/);
   assert.doesNotMatch(config, /Demo Source Info/);

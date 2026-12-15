@@ -40,3 +40,23 @@
 - `docs/SHOPIFY_INTEGRATION_HANDOVER.md` is missing from the authorized repositories/workspace; Commerce Gateway feature integration is deferred as instructed.
 - Coolify production deployment, production `SHOPIFY_APP_URL`, production PostgreSQL `DATABASE_URL`, and production app environment variables were not provisioned or deployed; explicit infrastructure approval is required.
 - Public App Store submission and mandatory privacy compliance webhooks remain future work.
+
+
+## Coolify / Prometheus development-acceptance deployment (2026-12-15)
+
+| Item | Value / result |
+|---|---|
+| Host | Prometheus `144.217.85.139`, Coolify `4.7.10` |
+| Project / environment | `Sharehaus Shopify` (`6ihyc6kxwdb1m2uoksl1cwd7`) / `production` (`ck9nlz4epys0df4vgcfddhib`) |
+| Application | `sharehaus-shopify-production` (`zrwbks4xwpuwnqoss6vxzlfv`) |
+| Public URL | `https://shopify.sharehaus.coffee` |
+| Source / deployment | `sharehaus/sharehaus-shopify` `main`, Dockerfile build pack, GitHub push webhook (`725565426`) to `https://infra.sharehaus.coffee/webhooks/source/github/events/manual`; auto-deploy enabled |
+| Database | Coolify-managed standalone PostgreSQL `sharehaus-shopify-db-production` (`8xfblxcsktmgxn8eqicgeqpp`), `postgres:18-alpine`, persistent volume at `/var/lib/postgresql`, 1G memory limit |
+| App runtime | Node 22 multi-stage non-root image, port `3000`, 1.0 CPU / 1G memory limit, max restart count 10, health check `GET /api/health` (10s interval, 5s timeout, 10 retries, 30s start period), 2 images retained |
+| Environment | `DATABASE_URL`, `SHOPIFY_API_KEY`, `SHOPIFY_API_SECRET`, `SHOPIFY_APP_URL`, `SCOPES`, `NODE_ENV=production`, `PORT=3000`, `SESSION_SECRET` in Coolify; secrets stored in Prometheus `pass` (`coolify/api-token`, `sharehaus/shopify/production/shopify-api-secret`, `.../db-password`, `.../session-secret`) |
+| Database migration | `prisma migrate deploy` ran on container start; `/api/health` performs app-side PostgreSQL query and returns `200` |
+| SSL / DNS | DNS-only `A` record `shopify.sharehaus.coffee -> 144.217.85.139`; Coolify/Traefik Let's Encrypt certificate valid (`ssl_verify_result=0`) |
+| Deployment result | Coolify deployment `hprtra12kxelnlogplekwheu` finished; app + DB `running:healthy`; `/api/health` `200 {"status":"ok","service":"sharehaus-shopify"}`, `/` `200` |
+| Co-tenant check | `studio.sharehaus.coffee`, `staging.sharehaus.coffee`, `zoomercrm.com` still return `200` |
+
+Note: GitHub deploy keys are disabled for this public repository, so the Coolify deploy uses a dedicated SSH key stored in Coolify and registered as a GitHub account SSH key for the repository owner. Public App Store distribution has not been submitted; Shopify app configuration was updated to the live URL and released as app version `0.0.004`.

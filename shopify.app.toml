@@ -2,7 +2,7 @@
 
 client_id = "7d891d9938b5deeef3c38fe6f50ff51f"
 name = "Sharehaus"
-application_url = "https://example.com"
+application_url = "https://shopify.sharehaus.coffee"
 embedded = true
 
 [access_scopes]
@@ -38,8 +38,11 @@ api_version = "2026-10"
   # compliance_topics = ["shop/redact"]
 
 [auth]
-redirect_urls = [ ]
+redirect_urls = [
+  "https://shopify.sharehaus.coffee/auth/callback",
+  "https://shopify.sharehaus.coffee/auth/shopify/callback",
+  "https://shopify.sharehaus.coffee/api/auth/callback",
+]
 
 [build]
-include_config_on_deploy = true
 automatically_update_urls_on_dev = true

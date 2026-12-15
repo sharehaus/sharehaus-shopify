@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.004 — 2026-12-15
+
+- Point Shopify app configuration at `https://shopify.sharehaus.coffee` and
+  configure authentication callback allowlist for the live Coolify deployment.
+- Recorded Coolify/Prometheus deployment verification evidence.
+
 ## 0.0.003 — 2026-12-15
 
 - Install `curl` in the runtime image so Coolify's HTTP health probe works

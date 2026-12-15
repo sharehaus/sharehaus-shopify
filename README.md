@@ -117,6 +117,24 @@ migrations with `npx prisma migrate deploy`; generate the client with
 owned by their existing modules and must be consumed through published
 contracts.
 
+## Deployment
+
+The development/acceptance deployment is hosted on the existing Prometheus
+Coolify infrastructure at **https://shopify.sharehaus.coffee** (project
+`Sharehaus Shopify`, application `sharehaus-shopify-production`).
+
+- Source: `sharehaus/sharehaus-shopify` `main` via Coolify GitHub-integrated
+  auto-deploy webhook; Dockerfile build pack.
+- Runtime: Node.js React Router server, port `3000`, non-root container, health
+  check at `/api/health`, process manager restart policy and container limits.
+- Database: isolated Coolify-managed PostgreSQL (`postgres:18-alpine`) with a
+  persistent volume; Prisma migrations run on container start.
+- Secrets: Coolify environment variables; deployment credentials and app
+  secrets stored in Prometheus `pass` and never committed.
+- TLS: Coolify/Traefik Let's Encrypt via DNS-only `A` record to Prometheus.
+- Status: development/acceptance only; not submitted to the public Shopify App
+  Store.
+
 ## Governance adaptations
 
 The ShareHaus Commandments and ownership/interface/security/documentation
