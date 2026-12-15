@@ -86,6 +86,17 @@ test("scaffold is independent of WordPress and removes template demo features", 
   assert.match(indexRoute, /Scaffold ready/);
   assert.doesNotMatch(indexRoute, /productCreate/);
   assert.doesNotMatch(indexRoute, /Generate a product/);
+
+  const healthRoute = read("app/routes/api.health.ts");
+  assert.match(healthRoute, /status: "ok"/);
+  assert.match(healthRoute, /service: "sharehaus-shopify"/);
+
+  const dockerfile = read("Dockerfile");
+  assert.match(dockerfile, /FROM node:22-alpine AS build/);
+  assert.match(dockerfile, /USER node/);
+  assert.match(dockerfile, /HEALTHCHECK/);
+  assert.match(dockerfile, /\/api\/health/);
+  assert.match(dockerfile, /npm run build/);
 });
 
 test("documentation points at canonical Sharehaus governance and commands", () => {
