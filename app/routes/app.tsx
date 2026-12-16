@@ -2,9 +2,11 @@ import type { HeadersFunction, LoaderFunctionArgs } from "react-router";
 import { Outlet, useLoaderData, useRouteError } from "react-router";
 import { boundary } from "@shopify/shopify-app-react-router/server";
 import { AppProvider } from "@shopify/shopify-app-react-router/react";
+import { NavMenu } from "@shopify/app-bridge-react";
 
 import { getRuntimeConfig } from "../lib/runtime-config.server";
 import { authenticate } from "../shopify.server";
+import "../styles/merchant.css";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   await authenticate.admin(request);
@@ -16,12 +18,18 @@ export default function App() {
 
   return (
     <AppProvider apiKey={apiKey}>
+      <NavMenu>
+        <a href="/app">Overview</a>
+        <a href="/app/products">Products</a>
+        <a href="/app/orders">Orders</a>
+        <a href="/app/settings">Settings</a>
+        <a href="/app/help">Help &amp; Support</a>
+      </NavMenu>
       <Outlet />
     </AppProvider>
   );
 }
 
-// Shopify needs React Router to catch some thrown responses, so that their headers are included in the response.
 export function ErrorBoundary() {
   return boundary.error(useRouteError());
 }

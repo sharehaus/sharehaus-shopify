@@ -85,7 +85,8 @@ test("scaffold is independent of WordPress and removes template demo features", 
   );
 
   const indexRoute = read("app/routes/app._index.tsx");
-  assert.match(indexRoute, /Scaffold ready/);
+  assert.match(indexRoute, /WelcomeExperience/);
+  assert.doesNotMatch(indexRoute, /Scaffold ready/);
   assert.doesNotMatch(indexRoute, /productCreate/);
   assert.doesNotMatch(indexRoute, /Generate a product/);
 
@@ -99,6 +100,74 @@ test("scaffold is independent of WordPress and removes template demo features", 
   assert.match(dockerfile, /HEALTHCHECK/);
   assert.match(dockerfile, /\/api\/health/);
   assert.match(dockerfile, /npm run build/);
+});
+
+test("merchant navigation exposes the approved Sharehaus sections", () => {
+  const shell = read("app/routes/app.tsx");
+
+  assert.match(shell, /<NavMenu>/);
+  for (const label of [
+    "Overview",
+    "Products",
+    "Orders",
+    "Settings",
+    "Help &amp; Support",
+  ]) {
+    assert.match(shell, new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  }
+});
+
+test("welcome experience uses the approved Sharehaus copy and verified destinations", () => {
+  const welcome = read(
+    "app/components/merchant/WelcomeExperience.tsx",
+  );
+
+  for (const copy of [
+    "Your brand. Your products.",
+    "We manufacture and fulfill.",
+    "Get started with Sharehaus",
+    "Connect an existing Sharehaus account",
+    "Coffee",
+    "Apparel",
+    "Drinkware",
+    "Create",
+    "Publish",
+    "Sell",
+    "We fulfill",
+  ]) {
+    assert.match(welcome, new RegExp(copy.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  }
+  assert.match(welcome, /destinations\.onboarding/);
+  assert.match(welcome, /\/app\/connect/);
+  assert.match(welcome, /noopener noreferrer/);
+});
+
+test("merchant UI removes scaffold, repository, framework and database metadata", () => {
+  const files = [
+    "app/routes/app.tsx",
+    "app/routes/app._index.tsx",
+    "app/routes/app.connect.tsx",
+    "app/routes/app.products.tsx",
+    "app/routes/app.orders.tsx",
+    "app/routes/app.settings.tsx",
+    "app/routes/app.help.tsx",
+    "app/components/merchant/BrandHeader.tsx",
+    "app/components/merchant/WelcomeExperience.tsx",
+    "app/components/merchant/OnboardingChecklist.tsx",
+    "app/components/merchant/MerchantDashboard.tsx",
+    "app/components/merchant/ConnectionNotice.tsx",
+    "app/components/merchant/SectionHeader.tsx",
+  ];
+
+  for (const file of files) {
+    const content = read(file);
+    assert.doesNotMatch(content, /Scaffold ready/i, file);
+    assert.doesNotMatch(content, /Repository:/i, file);
+    assert.doesNotMatch(content, /Framework:/i, file);
+    assert.doesNotMatch(content, /Database:/i, file);
+    assert.doesNotMatch(content, /PostgreSQL/i, file);
+    assert.doesNotMatch(content, /React Router/i, file);
+  }
 });
 
 test("documentation points at canonical Sharehaus governance and commands", () => {
