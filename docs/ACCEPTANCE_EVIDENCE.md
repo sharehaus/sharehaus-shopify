@@ -194,3 +194,28 @@ Studio onboarding implementation for a future launch.
 - Playwright review (Chromium 1255) at 1440×1000 and 390×844: all 8 views
   rendered, sans-serif confirmed, no horizontal overflow, no console/page
   errors. Screenshots refreshed in `docs/screenshots/preview-*.jpg`.
+
+## Reference alignment and Workspace launch — v0.0.008 (2026-12-16)
+
+### Fixed defects (from annotated review)
+
+| Defect | Cause | Fix | Verified |
+|---|---|---|---|
+| Primary CTA rendered black-on-black | `.sh-merchant a { color: inherit }` (0,1,1) out-specified `.sh-button--primary` (0,1,0) | `.sh-merchant a.sh-button--primary { color: #fff }` (scoped, no `!important`) | Computed colour `rgb(255,255,255)` on `rgb(23,23,23)` at 1440/1200/768/480 |
+| Logo too small | 40px mark | 56px mark (CSS + intrinsic attributes) | Rendered width 56px at all widths |
+| Intermediate “account linking” page | `/app/connect` interstitial | Removed; loader redirects to Overview; CTAs open Workspace directly | 0 rendered links to `/app/connect` |
+| Empty Workspace after redirect | Links opened Workspace root | `sharehaus_launch` intent opens the target application window | See Workspace repo evidence |
+
+### Reference-matched copy
+
+- Welcome: “Built for independent brands”, “Your brand. Your products.”, “We manufacture and fulfill.”, “Make it yours”, numbered “How it works” with Create/Publish/Sell/We fulfill.
+- Checklist: Connect your Shopify store · Connect your Sharehaus business · Create your branded products · Set up fulfillment payments · Publish your products, with actions “Connect account”, “Set up products”, “Set up payments”, “Publish products”.
+
+### Verification commands
+
+- `npm run typecheck` — PASS
+- `npm run lint` — PASS
+- `npm test` — 43 passed, 0 failed
+- `npm run build` — PASS
+- Playwright (Chromium 1255): 7 views × 4 widths; no console/page errors; no horizontal overflow; every external anchor `_blank` + `noopener noreferrer`
+- Live acceptance: `https://shopify.sharehaus.coffee/api/health` 200; deployed bundle `app-CjujoFEC.css` serves the scoped primary-button rule
