@@ -94,7 +94,7 @@ export function MerchantDashboard({
             </span>
           </article>
           <article className="sh-metric-card">
-            <span className="sh-metric-card__label">Awaiting action</span>
+            <span className="sh-metric-card__label">Orders requiring attention</span>
             <strong className="sh-metric-card__value">
               {metricValue(attentionCount, ordersAvailable === true)}
             </strong>

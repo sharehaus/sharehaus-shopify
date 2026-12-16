@@ -57,6 +57,7 @@ export interface MerchantView {
   checklist: ChecklistStep[];
   completedCount: number;
   totalSteps: number;
+  currentStepId: ChecklistStep["id"] | null;
 }
 
 const CONNECT_SHAREHAUS_ACTION: ChecklistAction = {
@@ -179,6 +180,8 @@ export function deriveMerchantView(readiness: MerchantReadiness): MerchantView {
   const checklist = deriveChecklist(readiness);
   const completedCount = checklist.filter((step) => step.complete).length;
   const totalSteps = checklist.length;
+  const currentStepId =
+    checklist.find((step) => !step.complete)?.id ?? null;
 
   let state: MerchantViewState;
   if (readiness.sharehaus.status !== "connected") {
@@ -189,5 +192,5 @@ export function deriveMerchantView(readiness: MerchantReadiness): MerchantView {
     state = "onboarding";
   }
 
-  return { state, checklist, completedCount, totalSteps };
+  return { state, checklist, completedCount, totalSteps, currentStepId };
 }

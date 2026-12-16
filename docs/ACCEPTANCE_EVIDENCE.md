@@ -182,3 +182,15 @@ Studio onboarding implementation for a future launch.
 - Commerce Gateway account handshake, tenant-aware destination contract,
   read-only readiness and order-sync confirmation remain pending; see
   `docs/GATEWAY_CONTRACT_REQUEST.md`.
+
+## Visual realignment (Priority 1) — v0.0.007 (2026-12-16)
+
+- Shopify merchant UI moved to sans-serif (Inter) with restrained neutral
+  tokens (surface/canvas/line/ink) and semantic status colors only, per
+  INTERFACE_RULES alignment for the Polaris/App Bridge surface.
+- Onboarding checklist now renders distinct completed / current / pending
+  states; the first incomplete step is highlighted with an emphasized primary
+  action; dashboard attention metric renamed "Orders requiring attention".
+- Playwright review (Chromium 1255) at 1440×1000 and 390×844: all 8 views
+  rendered, sans-serif confirmed, no horizontal overflow, no console/page
+  errors. Screenshots refreshed in `docs/screenshots/preview-*.jpg`.

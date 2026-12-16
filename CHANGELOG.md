@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.0.007 — 2026-12-16
+
+- Visual realignment to INTERFACE_RULES: replaced serif + warm palette with
+  sans-serif (Inter), restrained neutral tokens (canvas/surface/line/ink), and
+  semantic status colors only; tightened spacing and heading scale; centered
+  content to a 1200px max.
+- Added distinct completed / current / pending onboarding step states with a
+  highlighted "next up" step and an emphasized primary next action.
+- Renamed the dashboard attention metric to "Orders requiring attention".
+
 ## 0.0.006 — 2026-12-16
 
 - Realigned the Shopify bridge around the WordPress **Sharehaus Workspace**

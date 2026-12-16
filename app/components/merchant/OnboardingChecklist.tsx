@@ -18,15 +18,21 @@ interface OnboardingChecklistProps {
 function ActionLink({
   action,
   destinations,
+  emphasize = false,
 }: {
   action: ChecklistAction;
   destinations: MerchantDestinations;
+  emphasize?: boolean;
 }) {
+  const baseClass = emphasize
+    ? "sh-button sh-button--small sh-button--primary"
+    : "sh-button sh-button--small sh-button--secondary";
+
   if (action.kind === "external") {
     const href = destinations[action.destination];
     return (
       <a
-        className="sh-button sh-button--small sh-button--secondary"
+        className={baseClass}
         href={href}
         target="_blank"
         rel="noopener noreferrer"
@@ -40,10 +46,7 @@ function ActionLink({
   }
 
   return (
-    <Link
-      className="sh-button sh-button--small sh-button--secondary"
-      to={action.to}
-    >
+    <Link className={baseClass} to={action.to}>
       {action.label}
     </Link>
   );
@@ -52,24 +55,38 @@ function ActionLink({
 function ChecklistRow({
   step,
   index,
+  isCurrent,
   destinations,
 }: {
   step: ChecklistStep;
   index: number;
+  isCurrent: boolean;
   destinations: MerchantDestinations;
 }) {
+  const stateClass = step.complete
+    ? " sh-checklist-row--complete"
+    : isCurrent
+      ? " sh-checklist-row--current"
+      : " sh-checklist-row--pending";
+
   return (
-    <li
-      className={`sh-checklist-row${step.complete ? " sh-checklist-row--complete" : ""}`}
-    >
+    <li className={`sh-checklist-row${stateClass}`}>
       <div className="sh-checklist-row__marker" aria-hidden="true">
         {step.complete ? "✓" : index + 1}
       </div>
       <div className="sh-checklist-row__content">
         <div className="sh-checklist-row__topline">
           <h3>{step.title}</h3>
-          <s-badge tone={step.complete ? "success" : "neutral"}>
-            {step.complete ? "Complete" : "To do"}
+          <s-badge
+            tone={
+              step.complete
+                ? "success"
+                : isCurrent
+                  ? "info"
+                  : "neutral"
+            }
+          >
+            {step.complete ? "Complete" : isCurrent ? "Next up" : "To do"}
           </s-badge>
         </div>
         <p className="sh-checklist-row__description">{step.description}</p>
@@ -78,7 +95,11 @@ function ChecklistRow({
         ) : null}
         <div className="sh-checklist-row__actions">
           {step.action ? (
-            <ActionLink action={step.action} destinations={destinations} />
+            <ActionLink
+              action={step.action}
+              destinations={destinations}
+              emphasize={isCurrent}
+            />
           ) : null}
           {step.id === "payment-method" && !step.complete ? (
             <Link
@@ -104,6 +125,7 @@ export function OnboardingChecklist({
   const progressPercent = Math.round(
     (view.completedCount / Math.max(1, view.totalSteps)) * 100,
   );
+  const currentStepId = view.currentStepId;
 
   return (
     <s-page inlineSize="large">
@@ -166,6 +188,7 @@ export function OnboardingChecklist({
                 key={step.id}
                 step={step}
                 index={index}
+                isCurrent={step.id === currentStepId}
                 destinations={destinations}
               />
             ))}

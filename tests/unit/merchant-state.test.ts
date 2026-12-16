@@ -58,8 +58,23 @@ test("a connected Sharehaus account with incomplete setup sees the checklist", (
       ["publish-product", false],
     ],
   );
+  assert.equal(view.currentStepId, "payment-method");
   assert.match(view.checklist[3].blockedReason ?? "", /payment method/i);
   assert.match(view.checklist[4].blockedReason ?? "", /publish/i);
+});
+
+test("currentStepId is null once onboarding is fully complete", () => {
+  const readiness: MerchantReadiness = {
+    shopify: baseShopify,
+    sharehaus: { status: "connected", siteUrl: "https://brand.sharehaus.coffee" },
+    products: { status: "ready", readyCount: 2, totalCount: 2 },
+    payment: { status: "ready", ready: true },
+    publications: { status: "ready", publishedCount: 1 },
+  };
+
+  const view = deriveMerchantView(readiness);
+  assert.equal(view.state, "established");
+  assert.equal(view.currentStepId, null);
 });
 
 test("a fully ready connected merchant sees the established dashboard", () => {
