@@ -102,6 +102,33 @@ test("scaffold is independent of WordPress and removes template demo features", 
   assert.match(dockerfile, /npm run build/);
 });
 
+test("onboarding checklist matches the approved reference copy and actions", () => {
+  const state = read("app/lib/merchant/state.ts");
+
+  for (const title of [
+    "Connect your Shopify store",
+    "Connect your Sharehaus business",
+    "Create your branded products",
+    "Set up fulfillment payments",
+    "Publish your products",
+  ]) {
+    assert.match(state, new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  }
+
+  for (const action of [
+    "Connect account",
+    "Set up products",
+    "Set up payments",
+    "Publish products",
+  ]) {
+    assert.match(state, new RegExp(action.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  }
+
+  // Actions must target Workspace applications, never the old interstitial.
+  assert.doesNotMatch(state, /\/app\/connect/);
+  assert.match(state, /kind: "launch"/);
+});
+
 test("merchant navigation exposes the approved Sharehaus sections", () => {
   const shell = read("app/routes/app.tsx");
 
