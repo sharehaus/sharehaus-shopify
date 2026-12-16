@@ -126,9 +126,9 @@ test("checklist actions reference verified destinations or routes only", () => {
   const checklist = deriveChecklist(readiness);
   const connect = checklist.find((step) => step.id === "connect-sharehaus");
   assert.deepEqual(connect?.action, {
-    kind: "route",
-    to: "/app/settings",
-    label: "Connection settings",
+    kind: "launch",
+    destination: "connectBusiness",
+    label: "Connect account",
   });
 });
 

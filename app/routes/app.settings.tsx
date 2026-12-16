@@ -130,12 +130,15 @@ export default function SettingsPage() {
                 will appear here.
               </p>
               <div className="sh-inline-actions">
-                <Link
+                <a
                   className="sh-button sh-button--secondary sh-button--small"
-                  to="/app/connect"
+                  href={destinations.launch.connectBusiness}
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
-                  About account connection
-                </Link>
+                  Connect your business
+                  <span aria-hidden="true">↗</span>
+                </a>
                 <a
                   className="sh-button sh-button--secondary sh-button--small"
                   href={isWorkspace ? destinations.workspace : destinations.signIn}

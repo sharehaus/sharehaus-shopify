@@ -16,8 +16,8 @@ export function BrandHeader({
           className="sh-brand-logo"
           src="/brand/sharehaus-logo.png"
           alt="Sharehaus"
-          width="48"
-          height="44"
+          width="56"
+          height="56"
         />
         <div>
           <div className="sh-brand-name">Sharehaus</div>

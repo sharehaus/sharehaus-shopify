@@ -126,7 +126,7 @@ test("welcome experience uses the approved Sharehaus copy and verified destinati
     "Your brand. Your products.",
     "We manufacture and fulfill.",
     "Get started with Sharehaus",
-    "Connect an existing Sharehaus account",
+    "Connect existing account",
     "Coffee",
     "Apparel",
     "Drinkware",
@@ -138,7 +138,8 @@ test("welcome experience uses the approved Sharehaus copy and verified destinati
     assert.match(welcome, new RegExp(copy.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   }
   assert.match(welcome, /destinations\.onboarding/);
-  assert.match(welcome, /\/app\/connect/);
+  assert.match(welcome, /destinations\.launch\.connectBusiness/);
+  assert.doesNotMatch(welcome, /\/app\/connect/);
   assert.match(welcome, /noopener noreferrer/);
 });
 

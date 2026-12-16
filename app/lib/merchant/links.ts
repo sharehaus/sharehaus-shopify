@@ -18,6 +18,21 @@ export {
 
 export type PortalMode = "workspace" | "studio";
 
+/**
+ * Deep links that open a specific Workspace application window instead of the
+ * empty Workspace desktop. The Workspace resolves `sharehaus_launch` against its
+ * own capability-filtered endpoint catalog, so these are intents, not routes.
+ */
+export interface WorkspaceLaunch {
+  connectBusiness: string;
+  products: string;
+  payments: string;
+  publish: string;
+  orders: string;
+  account: string;
+  artwork: (productId: number, variationId?: number) => string;
+}
+
 export interface MerchantDestinations {
   mode: PortalMode;
   portalName: string;
@@ -34,6 +49,30 @@ export interface MerchantDestinations {
   accountSettings: string;
   help: string;
   supportEmail: string;
+  launch: WorkspaceLaunch;
+}
+
+const WORKSPACE_ENTRY_PATH = "/wp-admin/index.php";
+
+function buildWorkspaceLaunchUrl(
+  baseUrl: string,
+  endpointId: string,
+  context?: string,
+): string {
+  const url = new URL(`${baseUrl}${WORKSPACE_ENTRY_PATH}`);
+  url.searchParams.set("page", "sharehaus-workspace");
+  url.searchParams.set("sharehaus_launch", endpointId);
+  if (context) {
+    url.searchParams.set("sharehaus_context", context);
+  }
+  return url.toString();
+}
+
+function assertPositiveId(value: number, label: string): number {
+  if (!Number.isInteger(value) || value <= 0) {
+    throw new Error(`invalid ${label}`);
+  }
+  return value;
 }
 
 function isSafeHttpsBaseUrl(value: URL): boolean {
@@ -101,11 +140,25 @@ export function getMerchantDestinations(
       accountSettings: `${baseUrl}/dashboard/account`,
       help: `${baseUrl}/dashboard/help`,
       supportEmail: `mailto:${SUPPORT_EMAIL}`,
+      launch: {
+        connectBusiness: dashboard,
+        products: dashboard,
+        payments: dashboard,
+        publish: dashboard,
+        orders: dashboard,
+        account: `${baseUrl}/dashboard/account`,
+        artwork: () => dashboard,
+      },
     };
   }
 
   const baseUrl = normalizeWorkspaceBaseUrl(env[SHAREHAUS_WORKSPACE_ENV]);
-  const workspace = `${baseUrl}/wp-admin/index.php?page=sharehaus-workspace`;
+  const workspaceEntry = `${baseUrl}${WORKSPACE_ENTRY_PATH}?page=sharehaus-workspace`;
+  const connectBusiness = buildWorkspaceLaunchUrl(
+    baseUrl,
+    "sales-channels",
+    "view=connection",
+  );
 
   return {
     mode: "workspace",
@@ -113,15 +166,31 @@ export function getMerchantDestinations(
     baseUrl,
     corporate,
     onboarding: corporate,
-    signIn: workspace,
-    workspace,
-    dashboard: workspace,
+    signIn: connectBusiness,
+    workspace: workspaceEntry,
+    dashboard: workspaceEntry,
     products: `${baseUrl}/wp-admin/edit.php?post_type=product`,
     productEditor: `${baseUrl}/wp-admin/edit.php?post_type=product&page=sharehaus-product-editor`,
     salesChannels: `${baseUrl}/wp-admin/admin.php?page=sharehaus-sales-channels`,
     commerceGateway: `${baseUrl}/wp-admin/admin.php?page=sharehaus-commerce-gateway`,
     accountSettings: `${baseUrl}/wp-admin/profile.php`,
-    help: workspace,
+    help: workspaceEntry,
     supportEmail: `mailto:${SUPPORT_EMAIL}`,
+    launch: {
+      connectBusiness: connectBusiness,
+      products: buildWorkspaceLaunchUrl(baseUrl, "products"),
+      payments: buildWorkspaceLaunchUrl(baseUrl, "sales-channels", "view=payments"),
+      publish: buildWorkspaceLaunchUrl(baseUrl, "sales-channels", "view=publish"),
+      orders: buildWorkspaceLaunchUrl(baseUrl, "orders"),
+      account: `${baseUrl}/wp-admin/profile.php`,
+      artwork: (productId: number, variationId?: number) => {
+        const id = assertPositiveId(productId, "product id");
+        const context =
+          variationId === undefined
+            ? `product_id=${id}`
+            : `product_id=${id}&variation_id=${assertPositiveId(variationId, "variation id")}`;
+        return buildWorkspaceLaunchUrl(baseUrl, "product-editor", context);
+      },
+    },
   };
 }

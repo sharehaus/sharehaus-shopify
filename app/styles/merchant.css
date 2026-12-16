@@ -37,6 +37,15 @@
   color: inherit;
 }
 
+/* Button links must beat .sh-merchant a (0,1,1) — scope to the element too. */
+.sh-merchant a.sh-button--primary {
+  color: #ffffff;
+}
+
+.sh-merchant a.sh-button--secondary {
+  color: var(--sh-ink);
+}
+
 .sh-merchant h1,
 .sh-merchant h2,
 .sh-merchant h3,
@@ -67,10 +76,10 @@
 }
 
 .sh-brand-logo {
-  width: 40px;
-  height: 40px;
+  width: 56px;
+  height: 56px;
   object-fit: contain;
-  border-radius: 10px;
+  border-radius: 12px;
 }
 
 .sh-brand-name {
@@ -219,18 +228,18 @@
 /* Welcome hero */
 .sh-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 0.9fr);
-  gap: 32px;
-  align-items: center;
-  padding: 32px;
+  grid-template-columns: minmax(0, 1.25fr) minmax(240px, 0.75fr);
+  gap: 28px;
+  align-items: start;
+  padding: 28px;
   border: 1px solid var(--sh-line);
   border-radius: 12px;
   background: var(--sh-surface);
 }
 
 .sh-hero__title {
-  margin-top: 10px;
-  font-size: 32px;
+  margin-top: 8px;
+  font-size: 30px;
   line-height: 1.15;
   letter-spacing: -0.02em;
   font-weight: 600;
@@ -276,7 +285,7 @@
 
 .sh-hero__media img {
   width: 100%;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
 }
 

@@ -1,6 +1,6 @@
 {
   "name": "sharehaus-shopify",
-  "version": "0.0.007",
+  "version": "0.0.008",
   "private": true,
   "description": "Sharehaus embedded Shopify merchant application.",
   "scripts": {

@@ -1,5 +1,13 @@
 export type MerchantViewState = "welcome" | "onboarding" | "established";
 
+export type ChecklistLaunchDestination =
+  | "connectBusiness"
+  | "products"
+  | "payments"
+  | "publish"
+  | "orders"
+  | "account";
+
 export type ChecklistAction =
   | {
       kind: "route";
@@ -7,13 +15,13 @@ export type ChecklistAction =
       label: string;
     }
   | {
+      kind: "launch";
+      destination: ChecklistLaunchDestination;
+      label: string;
+    }
+  | {
       kind: "external";
-      destination:
-        | "onboarding"
-        | "signIn"
-        | "dashboard"
-        | "accountSettings"
-        | "help";
+      destination: "onboarding" | "help" | "corporate";
       label: string;
     };
 
@@ -61,21 +69,15 @@ export interface MerchantView {
 }
 
 const CONNECT_SHAREHAUS_ACTION: ChecklistAction = {
-  kind: "route",
-  to: "/app/settings",
-  label: "Connection settings",
+  kind: "launch",
+  destination: "connectBusiness",
+  label: "Connect account",
 };
 
 const OPEN_PRODUCTS_ACTION: ChecklistAction = {
-  kind: "route",
-  to: "/app/products",
-  label: "Open products",
-};
-
-const OPEN_SHAREHAUS_ACTION: ChecklistAction = {
-  kind: "external",
-  destination: "dashboard",
-  label: "Open Sharehaus",
+  kind: "launch",
+  destination: "products",
+  label: "Set up products",
 };
 
 export function deriveChecklist(readiness: MerchantReadiness): ChecklistStep[] {
@@ -96,7 +98,7 @@ export function deriveChecklist(readiness: MerchantReadiness): ChecklistStep[] {
       title: "Connect your Shopify store",
       description: shopifyConnected
         ? `${readiness.shopify.storeName} is connected.`
-        : "Install the Sharehaus app from your Shopify Admin to connect your store.",
+        : "Your store is connected to the Sharehaus app.",
       complete: shopifyConnected,
       blockedReason: shopifyConnected
         ? null
@@ -105,73 +107,70 @@ export function deriveChecklist(readiness: MerchantReadiness): ChecklistStep[] {
     },
     {
       id: "connect-sharehaus",
-      title: "Connect your Sharehaus account",
-      description:
-        "Securely link this store to your Sharehaus account so product and order information stays in sync.",
+      title: "Connect your Sharehaus business",
+      description: "Link your existing business or create a new one.",
       complete: sharehausConnected,
       blockedReason: sharehausConnected
         ? null
-        : "Connect your existing Sharehaus account securely from Connection settings.",
+        : "Connect your existing Sharehaus business to keep products and orders in sync.",
       action: sharehausConnected ? null : CONNECT_SHAREHAUS_ACTION,
     },
     {
       id: "configure-products",
-      title: "Create and configure branded products",
-      description:
-        "Set up your products and artwork in Sharehaus, then mark the ones you want to sell as ready.",
+      title: "Create your branded products",
+      description: "Choose your products and make them yours.",
       complete: sharehausConnected && productsReady,
       blockedReason: !sharehausConnected
-        ? "Connect your Sharehaus account first."
+        ? "Connect your Sharehaus business first."
         : readiness.products.status === "unavailable"
           ? "Product status is unavailable right now. Refresh to try again."
           : productsReady
             ? null
-            : "Create a product in Sharehaus, add its artwork and make it ready to sell.",
+            : "Add a product in Sharehaus, attach its artwork and mark it ready to sell.",
       action: !sharehausConnected
         ? CONNECT_SHAREHAUS_ACTION
         : productsReady
           ? null
-          : OPEN_SHAREHAUS_ACTION,
+          : OPEN_PRODUCTS_ACTION,
     },
     {
       id: "payment-method",
-      title: "Establish a fulfillment payment method",
-      description:
-        "Shopify collects customer payments. Sharehaus separately charges you for manufacturing and fulfillment.",
+      title: "Set up fulfillment payments",
+      description: "Add your secure payment method.",
       complete: sharehausConnected && paymentReady,
       blockedReason: !sharehausConnected
-        ? "Connect your Sharehaus account first."
+        ? "Connect your Sharehaus business first."
         : readiness.payment.status === "unavailable"
           ? "Payment setup status is unavailable right now. Refresh to try again."
           : paymentReady
             ? null
-            : "Add a fulfillment payment method in Sharehaus so Sharehaus can authorize production.",
+            : "Add a fulfillment payment method so Sharehaus can authorize production.",
       action: !sharehausConnected
         ? CONNECT_SHAREHAUS_ACTION
         : paymentReady
           ? null
-          : OPEN_SHAREHAUS_ACTION,
+          : { kind: "launch", destination: "payments", label: "Set up payments" },
     },
     {
       id: "publish-product",
-      title: "Publish your first product",
-      description:
-        "Choose a ready product in Sharehaus Sales Channels and publish it to your Shopify store.",
+      title: "Publish your products",
+      description: "Make your products available in your Shopify store.",
       complete: sharehausConnected && published,
       blockedReason: !sharehausConnected
-        ? "Connect your Sharehaus account first."
+        ? "Connect your Sharehaus business first."
         : readiness.publications.status === "unavailable"
           ? "Publication status is unavailable right now. Refresh to try again."
           : published
             ? null
             : productsReady
-              ? "Publish a ready product from Sharehaus Sales Channels to your Shopify store."
-              : "Create a ready product first, then publish it from Sharehaus Sales Channels.",
-      action: published
-        ? null
-        : sharehausConnected
-          ? OPEN_PRODUCTS_ACTION
-          : CONNECT_SHAREHAUS_ACTION,
+              ? "Publish a ready product to your Shopify store from Sales Channels."
+              : "Create a ready product first, then publish it.",
+      action:
+        sharehausConnected && !published
+          ? { kind: "launch", destination: "publish", label: "Publish products" }
+          : !sharehausConnected
+            ? CONNECT_SHAREHAUS_ACTION
+            : null,
     },
   ];
 }

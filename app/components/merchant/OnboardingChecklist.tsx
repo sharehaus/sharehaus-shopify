@@ -15,6 +15,18 @@ interface OnboardingChecklistProps {
   connectedSiteLabel?: string;
 }
 
+function resolveActionHref(
+  action: Extract<ChecklistAction, { kind: "launch" | "external" }>,
+  destinations: MerchantDestinations,
+): string {
+  if (action.kind === "launch") {
+    return destinations.launch[action.destination];
+  }
+  if (action.destination === "onboarding") return destinations.onboarding;
+  if (action.destination === "help") return destinations.help;
+  return destinations.corporate;
+}
+
 function ActionLink({
   action,
   destinations,
@@ -28,27 +40,24 @@ function ActionLink({
     ? "sh-button sh-button--small sh-button--primary"
     : "sh-button sh-button--small sh-button--secondary";
 
-  if (action.kind === "external") {
-    const href = destinations[action.destination];
+  if (action.kind === "route") {
     return (
-      <a
-        className={baseClass}
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        {action.destination === "dashboard"
-          ? `Open ${destinations.portalName}`
-          : action.label}
-        <span aria-hidden="true">↗</span>
-      </a>
+      <Link className={baseClass} to={action.to}>
+        {action.label}
+      </Link>
     );
   }
 
   return (
-    <Link className={baseClass} to={action.to}>
+    <a
+      className={baseClass}
+      href={resolveActionHref(action, destinations)}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
       {action.label}
-    </Link>
+      <span aria-hidden="true">↗</span>
+    </a>
   );
 }
 

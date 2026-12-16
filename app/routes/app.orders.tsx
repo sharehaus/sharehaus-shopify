@@ -81,12 +81,15 @@ export default function OrdersPage() {
               estimated orders.
             </p>
             <div className="sh-inline-actions">
-              <Link
+              <a
                 className="sh-button sh-button--secondary sh-button--small"
-                to="/app/connect"
+                href={destinations.launch.connectBusiness}
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                About account connection
-              </Link>
+                Connect your business
+                <span aria-hidden="true">↗</span>
+              </a>
               <a
                 className="sh-button sh-button--secondary sh-button--small"
                 href={destinations.dashboard}

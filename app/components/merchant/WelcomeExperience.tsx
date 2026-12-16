@@ -11,19 +11,19 @@ interface WelcomeExperienceProps {
 const categories = [
   {
     title: "Coffee",
-    description: "Roasted blends, single origins and gift sets.",
+    description: "Your signature blends.",
     image: "/brand/category-coffee.jpg",
     alt: "Kraft coffee bag on a warm cream studio background",
   },
   {
     title: "Apparel",
-    description: "Tees, caps and everyday branded essentials.",
+    description: "Your wearable brand.",
     image: "/brand/category-apparel.jpg",
     alt: "Folded cream t-shirt and caramel cap on a warm background",
   },
   {
     title: "Drinkware",
-    description: "Mugs, tumblers and retail-ready keepsakes.",
+    description: "Your everyday essentials.",
     image: "/brand/category-drinkware.jpg",
     alt: "White ceramic mug and iced coffee glass on a warm background",
   },
@@ -31,22 +31,22 @@ const categories = [
 
 const processSteps = [
   {
-    number: "01",
+    number: "1",
     title: "Create",
     description: "Design your products and add your artwork in Sharehaus.",
   },
   {
-    number: "02",
+    number: "2",
     title: "Publish",
     description: "Send ready products to your Shopify store from Sales Channels.",
   },
   {
-    number: "03",
+    number: "3",
     title: "Sell",
     description: "Your customers check out through your Shopify store.",
   },
   {
-    number: "04",
+    number: "4",
     title: "We fulfill",
     description: "Sharehaus manufactures, ships and keeps you updated.",
   },
@@ -76,9 +76,8 @@ export function WelcomeExperience({
               </span>
             </h1>
             <p className="sh-hero__lede">
-              Create a product line with Sharehaus, publish it to your Shopify
-              store, and let us handle production and fulfillment while you
-              focus on growing your brand.
+              Create and sell your own branded products without investing in
+              inventory, equipment or fulfillment infrastructure.
             </p>
             <div className="sh-hero__actions">
               <a
@@ -90,12 +89,15 @@ export function WelcomeExperience({
                 Get started with Sharehaus
                 <span aria-hidden="true">↗</span>
               </a>
-              <Link
+              <a
                 className="sh-button sh-button--secondary"
-                to="/app/connect"
+                href={destinations.launch.connectBusiness}
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                Connect an existing Sharehaus account
-              </Link>
+                Connect existing account
+                <span aria-hidden="true">↗</span>
+              </a>
             </div>
             <p className="sh-hero__note">
               {destinations.mode === "workspace"
@@ -119,9 +121,8 @@ export function WelcomeExperience({
 
         <section className="sh-section" aria-labelledby="sh-categories-title">
           <div className="sh-section__header">
-            <span className="sh-eyebrow">Product categories</span>
             <h2 id="sh-categories-title" className="sh-section__title">
-              Start with products your customers already love.
+              Make it yours
             </h2>
           </div>
           <div className="sh-category-grid">
@@ -146,9 +147,8 @@ export function WelcomeExperience({
 
         <section className="sh-process" aria-labelledby="sh-process-title">
           <div className="sh-process__header">
-            <span className="sh-eyebrow sh-eyebrow--light">How it works</span>
             <h2 id="sh-process-title" className="sh-section__title">
-              From idea to doorstep, in four clear steps.
+              How it works
             </h2>
           </div>
           <ol className="sh-process__steps">

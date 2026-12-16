@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.0.008 — 2026-12-16
+
+- Fixed the black-on-black primary CTA (CSS specificity) and enlarged the
+  Sharehaus brand mark to 56px.
+- Welcome screen aligned to the reference: compact hero, "Make it yours"
+  categories, numbered "How it works" steps, corrected tagline copy.
+- "Connect existing account" now opens the Sharehaus Workspace Sales Channels
+  connection flow directly in a new tab; the intermediate `/app/connect` screen
+  was removed and redirects to Overview.
+- Onboarding checklist copy and actions aligned to the reference (Connect your
+  Sharehaus business / Create your branded products / Set up fulfillment
+  payments / Publish your products) with actions deep-linking to the intended
+  Workspace application via `sharehaus_launch` intents.
+- Added Workspace launch link builders (`launch.connectBusiness|products|
+  payments|publish|orders|account|artwork`) with product-context validation.
+
 ## 0.0.007 — 2026-12-16
 
 - Visual realignment to INTERFACE_RULES: replaced serif + warm palette with

@@ -25,7 +25,9 @@ test("Workspace is the default portal and points at the verified WordPress desti
     destinations.workspace,
     "https://francescos.sharehaus.staging.wpmudev.host/wp-admin/index.php?page=sharehaus-workspace",
   );
-  assert.equal(destinations.signIn, destinations.workspace);
+  assert.equal(destinations.signIn, destinations.launch.connectBusiness);
+  assert.match(destinations.signIn, /sharehaus_launch=sales-channels/);
+  assert.match(destinations.signIn, /sharehaus_context=view%3Dconnection/);
   assert.equal(destinations.dashboard, destinations.workspace);
   assert.equal(destinations.help, destinations.workspace);
   assert.equal(
@@ -145,9 +147,63 @@ test("every generated destination is an allowlisted HTTPS or mailto URL with no 
 
     for (const [key, value] of Object.entries(destinations)) {
       if (key === "baseUrl" || key === "mode" || key === "portalName") continue;
+      if (typeof value !== "string") continue;
       assert.match(value, /^(https:\/\/|mailto:)/, `${key}: ${value}`);
       assert.doesNotMatch(value, /@.*@/);
       assert.doesNotMatch(value, /token=|secret=|password=|api[_-]?key=/i);
     }
   }
+});
+
+test("workspace launch links target the Workspace entry with an endpoint intent", () => {
+  const { launch } = getMerchantDestinations({});
+
+  const connect = new URL(launch.connectBusiness);
+  assert.equal(
+    `${connect.origin}${connect.pathname}`,
+    "https://francescos.sharehaus.staging.wpmudev.host/wp-admin/index.php",
+  );
+  assert.equal(connect.searchParams.get("page"), "sharehaus-workspace");
+  assert.equal(connect.searchParams.get("sharehaus_launch"), "sales-channels");
+  assert.equal(connect.searchParams.get("sharehaus_context"), "view=connection");
+
+  assert.equal(
+    new URL(launch.payments).searchParams.get("sharehaus_context"),
+    "view=payments",
+  );
+  assert.equal(
+    new URL(launch.publish).searchParams.get("sharehaus_context"),
+    "view=publish",
+  );
+  assert.equal(
+    new URL(launch.products).searchParams.get("sharehaus_launch"),
+    "products",
+  );
+  assert.equal(
+    new URL(launch.orders).searchParams.get("sharehaus_launch"),
+    "orders",
+  );
+});
+
+test("artwork launch links preserve product context and reject unsafe ids", () => {
+  const { launch } = getMerchantDestinations({});
+
+  const artwork = new URL(launch.artwork(1234, 55));
+  assert.equal(artwork.searchParams.get("sharehaus_launch"), "product-editor");
+  assert.equal(artwork.searchParams.get("sharehaus_context"), "product_id=1234&variation_id=55");
+
+  const simple = new URL(launch.artwork(1234));
+  assert.equal(simple.searchParams.get("sharehaus_context"), "product_id=1234");
+
+  assert.throws(() => launch.artwork(0), /invalid product id/i);
+  assert.throws(() => launch.artwork(-5), /invalid product id/i);
+  assert.throws(() => launch.artwork(Number.NaN), /invalid product id/i);
+});
+
+test("studio mode keeps launch actions inside the Studio dashboard", () => {
+  const { launch } = getMerchantDestinations({ SHAREHAUS_PORTAL_MODE: "studio" });
+
+  assert.equal(launch.connectBusiness, "https://studio.sharehaus.coffee/dashboard");
+  assert.equal(launch.products, "https://studio.sharehaus.coffee/dashboard");
+  assert.equal(launch.artwork(10), "https://studio.sharehaus.coffee/dashboard");
 });
