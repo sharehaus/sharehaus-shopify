@@ -18,7 +18,7 @@ export default function ConnectPage() {
   const { shop, destinations } = useLoaderData<typeof loader>();
 
   return (
-    <s-page heading="Connect your Sharehaus account" inlineSize="large">
+    <s-page inlineSize="large">
       <div className="sh-merchant">
         <BrandHeader
           storeName={shop.name}

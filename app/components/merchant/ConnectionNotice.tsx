@@ -13,7 +13,7 @@ export function ConnectionNotice({ destinations }: ConnectionNoticeProps) {
       <div>
         <span className="sh-eyebrow">Secure connection</span>
         <h2 id="sh-connection-notice-title" className="sh-panel__title">
-          Account linking is not available in this environment yet
+          Account linking is not available yet
         </h2>
         <p className="sh-panel__text">
           Shopify and Sharehaus are finalising the secure account connection

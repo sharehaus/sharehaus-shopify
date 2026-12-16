@@ -39,7 +39,7 @@ export default function ProductsPage() {
   const { shop, destinations } = useLoaderData<typeof loader>();
 
   return (
-    <s-page heading="Products" inlineSize="large">
+    <s-page inlineSize="large">
       <div className="sh-merchant">
         <BrandHeader
           storeName={shop.name}

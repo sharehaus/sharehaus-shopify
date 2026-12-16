@@ -69,3 +69,68 @@
 - Existing `studio.sharehaus.coffee`, `staging.sharehaus.coffee`, and `zoomercrm.com` continued returning `200`.
 
 Note: GitHub deploy keys are disabled for this public repository, so the Coolify deploy uses a dedicated SSH key stored in Coolify and registered as a GitHub account SSH key for the repository owner. Public App Store distribution has not been submitted; Shopify app configuration was updated to the live URL and released as app version `0.0.004`.
+
+## Merchant experience foundation — v0.0.005 (2026-12-16)
+
+**Scope:** Non-blocked merchant experience, visual design, navigation, welcome
+state, verified Sharehaus Studio destinations, Help & Support, lean secondary
+routes, reusable UI, merchant state/status foundations and Gateway client
+foundation. Product creation/artwork, publication/Sales Channels management and
+fulfillment payment setup remain in existing Sharehaus interfaces.
+
+### Implemented
+
+- App Bridge `NavMenu`: Overview, Products, Orders, Settings, Help & Support.
+- State-driven Overview: welcome experience (approved headline, CTAs, category
+  cards, Create → Publish → Sell → We fulfill process, payment explanation),
+  guided onboarding checklist component (5 steps, progress, blocked reasons,
+  action links, refresh on return) and established-merchant dashboard component
+  (published products, orders in production, awaiting action, manage rows).
+  Runtime renders welcome because secure account linking is not yet available;
+  dashboard/checklist never fabricate metrics and treat unavailable sections as
+  unavailable.
+- Verified external destinations: `https://studio.sharehaus.coffee/onboarding`,
+  `/login`, `/dashboard`, `/dashboard/account`, `/dashboard/help` and
+  `mailto:support@sharehaus.coffee`. Base override rejects non-HTTPS, malformed
+  and credential-bearing URLs.
+- Brand assets: existing Sharehaus logo plus original representative product
+  photography in `public/brand/`.
+- Gateway foundation: typed `GatewayClient` with bearer auth, canonical envelope
+  handling, 401/403/404/409/5xx normalization, GET-only transient retries,
+  timeout/network handling, purchase/publication methods and no credential
+  logging; pure merchant order status/tracking/retry mapping and readiness/state
+  derivation.
+- Scaffold/repository/framework/database metadata removed from merchant UI.
+
+### Verification results
+
+| Check | Command / method | Result |
+|---|---|---|
+| Typecheck | `npm run typecheck` | PASS |
+| Lint | `npm run lint` | PASS |
+| Tests | `npm test` | PASS — 36 passed, 0 failed (10 smoke + 26 unit) |
+| Prisma schema | `DATABASE_URL=... npx prisma validate` | PASS |
+| Shopify app config | `npx shopify app config validate` | PASS |
+| Production build | `npm run build` | PASS |
+| Preview visual review | Playwright (Chromium 1255) against built UI harness at desktop 1440×1000 and mobile 390×844 | PASS — all 8 primary views rendered, no console/page errors, no horizontal overflow at either viewport |
+| Preview screenshots | Stored in `docs/screenshots/preview-*.jpg` | welcome, onboarding, established, products, orders, settings, help, connect (desktop) + onboarding (mobile) |
+| Live acceptance deployment | `https://shopify.sharehaus.coffee` via Coolify GitHub auto-deploy | PASS — `/api/health` `200 {"status":"ok","service":"sharehaus-shopify"}`; brand assets `200` |
+
+### Genuine remaining blockers / not performed
+
+- **Shopify Admin automated login blocked:** Playwright navigation to
+  `admin.shopify.com/store/sharehaus-integration-test/apps/sharehaus`
+  redirected to `accounts.shopify.com/session-service/login` and was stopped by
+  Shopify's Cloudflare Turnstile "Your connection needs to be verified before
+  you can proceed" challenge (HTTP 403, hidden `cf-turnstile-response` only).
+  Automated actual-Admin E2E/screenshots could not be completed in this run;
+  visual review used the same built React routes/components in a local Playwright
+  harness. The live app remains reachable at the released Shopify app
+  configuration (`0.0.004`) with `application_url` `https://shopify.sharehaus.coffee`.
+- **Commerce Gateway contracts pending:** secure account handshake, Shopify
+  channel adapter/withdrawal application, tenant-aware destination links,
+  read-only merchant readiness and order-ingestion/event confirmation. Request
+  ready for Gateway agent in `docs/GATEWAY_CONTRACT_REQUEST.md`. Dependent
+  screens remain honest not-connected/unavailable states.
+- Public App Store submission, live manufacturing/payment activity, product
+  publishing and Shopify order ingestion were intentionally not performed.

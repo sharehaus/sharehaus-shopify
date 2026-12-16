@@ -1,7 +1,11 @@
 # Sharehaus Shopify Application
 
-Independent embedded Shopify application for ShareHaus, scaffolded from the
-official Shopify React Router template.
+Independent embedded Shopify application for Sharehaus: a premium merchant
+experience for welcome, account connection, onboarding progress, operational
+visibility and guidance, built with official Shopify React Router, App Bridge,
+Polaris 2 web components and PostgreSQL. The application is built from the
+official Shopify React Router template and uses the existing Sharehaus app
+registration.
 
 > **Required reading:** Read and comply with
 > [sharehaus/sharehaus-docs](https://github.com/sharehaus/sharehaus-docs) —
@@ -12,7 +16,7 @@ official Shopify React Router template.
 > and the
 > [New Module Scaffolding Procedure](https://github.com/sharehaus/sharehaus-docs/blob/main/procedures/NEW_MODULE_SCAFFOLDING.md).
 >
-> Canonical governance revision inspected for this scaffold:
+> Canonical governance revision inspected for this application:
 > `a3a38723ebea23f78f52d03e985b77e29ad7c731`.
 
 ## Module contract
@@ -20,27 +24,51 @@ official Shopify React Router template.
 | Decision | Declaration |
 |---|---|
 | Identity | Repository `sharehaus/sharehaus-shopify`; application name **Sharehaus**; package `sharehaus-shopify`; entry `app/root.tsx` + `shopify.app.toml` / `shopify.web.toml`; no WordPress text domain or PHP symbols. |
-| Ownership | Owns the Shopify application shell, Shopify auth/session handling, embedded admin presentation and its own PostgreSQL session data. **Excludes** Sharehaus catalog, COGS, pricing, orders, payments, payouts, shipping, reports, terms, provisioning and coupon logic; those remain with their existing owners. |
+| Ownership | Owns the Shopify application shell, Shopify auth/session handling, embedded merchant presentation, Shopify-specific Gateway client and its own PostgreSQL session/connection data. **Excludes** Sharehaus catalog, COGS, pricing, orders, payments, payouts, shipping, reports, terms, provisioning, Sales Channels and coupon logic; those remain with their existing owners. |
 | Execution | Independently deployed Node.js/TypeScript React Router service (Docker/Coolify); embedded Shopify application; Shopify-managed installation/token exchange; no WordPress activation mode or site context. |
-| Entry points | Embedded app home `/app`; unauthenticated health endpoint `/api/health`; Shopify auth routes under `/auth`; webhooks `/webhooks/app/uninstalled` and `/webhooks/app/scopes_update`; no custom REST/UI surface beyond the scaffold home. |
-| Access | Shopify session-token authentication via `authenticate.admin(request)`; Shopify webhook HMAC authentication via `authenticate.webhook(request)`. No ShareHaus capability is introduced; future Commerce Gateway calls must use its published authentication contract. |
-| Dependencies | Official Shopify React Router / App Bridge / Prisma packages, React Router, PostgreSQL. No WordPress, `sharehaus-core`, `sharehaus-utils`, or other PHP module dependency. Future Commerce Gateway integration is a network/REST boundary, not direct database access. |
-| Data | App-owned PostgreSQL database via Prisma; initial schema contains the Shopify `Session` model only. No WordPress tables/options; migrations are version-gated through Prisma migration history. |
-| Public contracts | Shopify auth routes and app-lifecycle webhooks listed above. No Sharehaus public REST namespace or cross-module data contract is published by this scaffold. |
-| UI and assets | Official Shopify React Router conventions: App Bridge/Polaris web components loaded inside Shopify Admin; no WordPress admin chrome, WordPress scripts, Tailwind/shadcn admin bundle, or storefront assets. |
-| Verification | `npm run typecheck`, `npm run lint`, `npm test`, `npx prisma validate`, `npm run build`, `npx shopify app config validate`; development-store installation/auth/render check on **Sharehaus Integration Test** (`sharehaus-integration-test.myshopify.com`). |
+| Entry points | Embedded app routes `/app` (state-driven Overview), `/app/products`, `/app/orders`, `/app/settings`, `/app/help`, `/app/connect`; unauthenticated health endpoint `/api/health`; Shopify auth routes under `/auth`; lifecycle webhooks `/webhooks/app/uninstalled` and `/webhooks/app/scopes_update`. |
+| Access | Shopify session-token authentication via `authenticate.admin(request)`; Shopify webhook HMAC authentication via `authenticate.webhook(request)`. Future Commerce Gateway calls use its published external REST authentication contract and a server-only typed client. |
+| Dependencies | Official Shopify React Router / App Bridge / Prisma packages, React Router, PostgreSQL. No WordPress, `sharehaus-core`, `sharehaus-utils`, or other PHP module dependency. Commerce Gateway integration is a network/REST boundary, not direct database access. |
+| Data | App-owned PostgreSQL database via Prisma; current schema contains the Shopify `Session` model only. No WordPress tables/options; migrations are version-gated through Prisma migration history. No Sharehaus product, order, payment or financial records are mirrored here. |
+| Public contracts | Shopify auth routes, app-lifecycle webhooks and the embedded merchant UI listed above. No Sharehaus public REST namespace or cross-module data contract is published by this app. |
+| UI and assets | Official Shopify React Router conventions with App Bridge navigation and Polaris 2 web components; locally served Sharehaus brand assets and original product imagery; no WordPress admin chrome, Tailwind/shadcn, or storefront assets. |
+| Verification | `npm run typecheck`, `npm run lint`, `npm test`, `npx prisma validate`, `npm run build`, `npx shopify app config validate`; visual/responsive Playwright review and Shopify development-store checks on **Sharehaus Integration Test** (`sharehaus-integration-test.myshopify.com`). |
 
-## Scope and status
+## Current scope and status (v0.0.005)
 
-This repository is the **scaffold boundary** only. It contains the minimum
-embedded application needed to build, install, authenticate and render inside
-Shopify admin. It deliberately does not include product/catalog sync, order
-ingestion, fulfillment, payment, payout, reconciliation or any other Commerce
-Gateway feature work. Those features must not begin until this scaffold is
-verified and the Commerce Gateway integration handover
-(`docs/SHOPIFY_INTEGRATION_HANDOVER.md`) is available.
+The merchant experience foundation is implemented:
 
-The scaffold uses the existing Shopify app registration (`client_id`
+- **Welcome state:** branded welcome experience with the approved headline, CTAs,
+  Coffee/Apparel/Drinkware categories, Create → Publish → Sell → We fulfill
+  process and Shopify-vs-Sharehaus payment explanation.
+- **Guided onboarding checklist and established dashboard:** implemented with
+  real-data-only state derivation, completion rules, blocked reasons, progress
+  refresh on return, metrics, guidance and no fabricated data. Runtime currently
+  renders the welcome state because secure account linking is not yet available
+  from Commerce Gateway.
+- **Lean secondary routes:** Products, Orders, Settings, Help & Support and
+  Connect explain and link to existing Sharehaus Studio destinations. Product
+  creation/artwork, publication/Sales Channels management and fulfillment
+  payment setup remain in Sharehaus and are not duplicated in Shopify.
+- **Verified destinations:** Sharehaus Studio onboarding/login/dashboard,
+  account settings and help routes (`studio.sharehaus.coffee`), plus
+  `support@sharehaus.coffee`. The base URL can be overridden with an HTTPS
+  `SHAREHAUS_STUDIO_URL`.
+- **Gateway foundations:** typed server-only `GatewayClient` for the published
+  `sharehaus-commerce-gateway/v1` envelope/auth/error contract, pure merchant
+  state/status mapping, and safe destination normalization.
+- **Scaffold wording removed:** merchant UI contains no repository, framework,
+  database or scaffold metadata.
+
+**Remaining dependencies (blocked features):** secure account connection
+handshake, Shopify channel adapter/withdrawal application contract,
+tenant-aware destinations, read-only merchant readiness and order-sync
+confirmation. The concise, ready-to-execute request to the Commerce Gateway
+owner is in [`docs/GATEWAY_CONTRACT_REQUEST.md`](docs/GATEWAY_CONTRACT_REQUEST.md).
+Until those contracts are delivered, dependent UI states show honest unavailable
+or not-connected guidance rather than simulated data.
+
+The application uses the existing Shopify app registration (`client_id`
 `7d891d9938b5deeef3c38fe6f50ff51f`) and development store **Sharehaus
 Integration Test**. It does not create a duplicate app registration.
 
@@ -101,7 +129,8 @@ npm run build
 | `SHOPIFY_API_KEY` | Yes | Existing app Client ID (`SHOPIFY_API_KEY` is injected by Shopify CLI in dev). |
 | `SHOPIFY_API_SECRET` | Yes | Existing app Client Secret; store only in `.env` locally or Coolify secrets in production. |
 | `SHOPIFY_APP_URL` | Yes | Public HTTPS app URL (injected as the dev tunnel URL by CLI in dev; Coolify public URL in production). |
-| `SCOPES` | Runtime | Comma-separated scopes; empty for the scaffold. Keep aligned with `shopify.app.toml`. |
+| `SCOPES` | Runtime | Comma-separated scopes; empty until Shopify product/order features are enabled. Keep aligned with `shopify.app.toml`. |
+| `SHAREHAUS_STUDIO_URL` | No | HTTPS base URL for verified Sharehaus Studio destinations; defaults to `https://studio.sharehaus.coffee`. Credentials/query strings are rejected. |
 | `PORT` | No | Local/production listen port; defaults to `3000`. |
 | `NODE_ENV` | No | Set to `production` in production/Coolify. |
 
@@ -110,12 +139,12 @@ fails fast if a required variable is missing.
 
 ## Data and migrations
 
-The application owns only its PostgreSQL database. The initial Prisma
-migration creates the Shopify `Session` table in PostgreSQL types. Apply
-migrations with `npx prisma migrate deploy`; generate the client with
-`npx prisma generate`. Do not add Sharehaus domain records here — those remain
-owned by their existing modules and must be consumed through published
-contracts.
+The application owns only its PostgreSQL database. The Prisma migration creates
+the Shopify `Session` table in PostgreSQL types. Apply migrations with
+`npx prisma migrate deploy`; generate the client with `npx prisma generate`.
+Do not add Sharehaus domain records here — those remain owned by their existing
+modules and must be consumed through published contracts. Encrypted connection
+credentials will be added only after the Gateway handshake contract is agreed.
 
 ## Deployment
 
@@ -147,10 +176,10 @@ Shopify application as recorded in the scaffolding procedure appendix proposal
 Key local adaptations:
 
 - Official Shopify React Router template and TypeScript conventions are authoritative for app structure, UI and build.
-- `package.json` is the single version source of truth (`0.0.001` initially); keep root metadata in `package-lock.json` synchronized. Bump once per change set before build/test/release.
+- `package.json` is the single version source of truth (`0.0.NNN`); keep root metadata in `package-lock.json` synchronized. Bump once per change set before build/test/release.
 - PostgreSQL + Prisma migrations replace WordPress options/tables.
 - Docker/Coolify deployment and GitHub releases replace WordPress plugin ZIP packaging; production deployment requires explicit approval.
-- Node/TypeScript static checks, built-in smoke tests and development-store verification replace the PHP harness while retaining secret hygiene, ownership boundaries and evidence recording.
+- Node/TypeScript static checks, built-in smoke/unit tests and development-store verification replace the PHP harness while retaining secret hygiene, ownership boundaries and evidence recording.
 
 ## Release and versioning
 
@@ -161,7 +190,6 @@ Key local adaptations:
 
 ## Limitations and next step
 
-- Commerce Gateway integration is **not started**; the handover document is not present in the workspace and must be supplied before feature work.
-- Public App Store submission will require mandatory privacy compliance webhooks and listing review; the scaffold leaves those topics documented in `shopify.app.toml` for the next phase.
-- Coolify deployment configuration and production environment values must be supplied/approved by the infrastructure owner.
-- Next development step: verify the scaffold on the development store, then integrate Commerce Gateway through its published external REST contract with no duplicated Sharehaus business logic.
+- **Genuine integration blockers:** secure account handshake, Shopify channel adapter and withdrawal application, tenant-aware destination contract, read-only merchant readiness endpoint, and order ingestion/event confirmation are pending Commerce Gateway delivery. See [`docs/GATEWAY_CONTRACT_REQUEST.md`](docs/GATEWAY_CONTRACT_REQUEST.md).
+- Public App Store submission will require mandatory privacy compliance webhooks and listing review; the app leaves those topics documented in `shopify.app.toml` for the next phase.
+- Automated Shopify Admin login verification was blocked in this environment by Shopify's Cloudflare Turnstile risk check on `accounts.shopify.com`; visual verification used the built application UI in a local Playwright harness, plus live deployment health/asset checks. See `docs/ACCEPTANCE_EVIDENCE.md`.

@@ -18,7 +18,7 @@ export default function SettingsPage() {
   const { shop, destinations } = useLoaderData<typeof loader>();
 
   return (
-    <s-page heading="Settings" inlineSize="large">
+    <s-page inlineSize="large">
       <div className="sh-merchant">
         <BrandHeader
           storeName={shop.name}
@@ -70,8 +70,7 @@ export default function SettingsPage() {
               </div>
               <h3>Sharehaus account</h3>
               <p>
-                Secure account linking is not available in this environment
-                yet.
+                Secure account linking is not available yet.
               </p>
               <p className="sh-muted">
                 Once enabled, connecting your account will unlock setup

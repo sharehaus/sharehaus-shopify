@@ -35,7 +35,7 @@ export function MerchantDashboard({
   const attentionCount = orders?.status === "ready" ? orders.awaitingAction : null;
 
   return (
-    <s-page heading="Sharehaus" inlineSize="large">
+    <s-page inlineSize="large">
       <div className="sh-merchant">
         <BrandHeader
           storeName={storeName}

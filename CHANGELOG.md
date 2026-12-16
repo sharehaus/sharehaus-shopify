@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.0.005 — 2026-12-16
+
+- Replaced the scaffold home with the Sharehaus merchant experience: branded
+  welcome state, approved headline/CTAs, Coffee/Apparel/Drinkware categories,
+  Create → Publish → Sell → We fulfill process, and Shopify/Sharehaus payment
+  explanation.
+- Added App Bridge navigation for Overview, Products, Orders, Settings and
+  Help & Support plus lean Products, Orders, Settings, Help and Connect routes.
+- Added guided onboarding checklist and established-merchant dashboard
+  components driven by real-data-only readiness rules with blocked reasons,
+  progress refresh on return and unavailable states instead of fabricated data.
+- Added verified Sharehaus Studio destinations (`studio.sharehaus.coffee`
+  onboarding/login/dashboard/account/help) with HTTPS-only normalization and
+  support email.
+- Added typed server-only Commerce Gateway client foundation, merchant status
+  mapping, readiness projection and 25 new unit tests (36 total).
+- Added Sharehaus brand logo and original product photography for the merchant
+  UI; removed scaffold/repository/framework/database metadata from merchant UI.
+- Added `docs/GATEWAY_CONTRACT_REQUEST.md` with the concise missing-contract
+  assignment for Commerce Gateway (handshake, Shopify channel adapter,
+  tenant-aware destinations, read-only readiness and order-sync confirmation).
+- Recorded acceptance evidence and Playwright visual/responsive review.
+
 ## 0.0.004 — 2026-12-15
 
 - Point Shopify app configuration at `https://shopify.sharehaus.coffee` and

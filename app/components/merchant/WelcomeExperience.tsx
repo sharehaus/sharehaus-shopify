@@ -58,7 +58,7 @@ export function WelcomeExperience({
   storeDomain,
 }: WelcomeExperienceProps) {
   return (
-    <s-page heading="Sharehaus" inlineSize="large">
+    <s-page inlineSize="large">
       <div className="sh-merchant">
         <BrandHeader
           storeName={storeName}
@@ -132,7 +132,6 @@ export function WelcomeExperience({
                     alt={category.alt}
                     width="900"
                     height="900"
-                    loading="lazy"
                   />
                 </div>
                 <div className="sh-category-card__body">
