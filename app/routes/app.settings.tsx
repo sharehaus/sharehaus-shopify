@@ -16,6 +16,57 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
 export default function SettingsPage() {
   const { shop, destinations } = useLoaderData<typeof loader>();
+  const isWorkspace = destinations.mode === "workspace";
+
+  const destinationsList = isWorkspace
+    ? [
+        {
+          href: destinations.workspace,
+          label: "Sharehaus Workspace",
+        },
+        {
+          href: destinations.products,
+          label: "Products catalog",
+        },
+        {
+          href: destinations.productEditor,
+          label: "Product Editor",
+        },
+        {
+          href: destinations.salesChannels,
+          label: "Sales Channels",
+        },
+        {
+          href: destinations.commerceGateway,
+          label: "Commerce Gateway",
+        },
+        {
+          href: destinations.accountSettings,
+          label: "Account settings",
+        },
+        {
+          href: destinations.onboarding,
+          label: "Sharehaus onboarding",
+        },
+      ]
+    : [
+        {
+          href: destinations.dashboard,
+          label: "Sharehaus Studio dashboard",
+        },
+        {
+          href: destinations.accountSettings,
+          label: "Account settings",
+        },
+        {
+          href: destinations.onboarding,
+          label: "Onboarding",
+        },
+        {
+          href: destinations.help,
+          label: "Sharehaus help",
+        },
+      ];
 
   return (
     <s-page inlineSize="large">
@@ -73,8 +124,10 @@ export default function SettingsPage() {
                 Secure account linking is not available yet.
               </p>
               <p className="sh-muted">
-                Once enabled, connecting your account will unlock setup
-                progress, product guidance and order visibility here.
+                New accounts are set up through Sharehaus intake while direct
+                intake from Shopify is being prepared. Once connection is
+                enabled, setup progress, product guidance and order visibility
+                will appear here.
               </p>
               <div className="sh-inline-actions">
                 <Link
@@ -85,11 +138,11 @@ export default function SettingsPage() {
                 </Link>
                 <a
                   className="sh-button sh-button--secondary sh-button--small"
-                  href={destinations.signIn}
+                  href={isWorkspace ? destinations.workspace : destinations.signIn}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Open Sharehaus Studio
+                  Open {destinations.portalName}
                   <span aria-hidden="true">↗</span>
                 </a>
               </div>
@@ -127,11 +180,17 @@ export default function SettingsPage() {
           <div className="sh-inline-actions">
             <a
               className="sh-button sh-button--primary sh-button--small"
-              href={destinations.accountSettings}
+              href={
+                isWorkspace
+                  ? destinations.commerceGateway
+                  : destinations.accountSettings
+              }
               target="_blank"
               rel="noopener noreferrer"
             >
-              Open Sharehaus account settings
+              {isWorkspace
+                ? "Open Commerce Gateway"
+                : "Open Sharehaus account settings"}
               <span aria-hidden="true">↗</span>
             </a>
             <Link
@@ -148,51 +207,23 @@ export default function SettingsPage() {
         </section>
 
         <section className="sh-panel" aria-labelledby="sh-links-title">
-          <span className="sh-eyebrow">Sharehaus Studio</span>
+          <span className="sh-eyebrow">{destinations.portalName}</span>
           <h2 id="sh-links-title" className="sh-panel__title">
             Verified destinations
           </h2>
           <ul className="sh-link-list">
-            <li>
-              <a
-                href={destinations.dashboard}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span>Sharehaus Studio dashboard</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-            </li>
-            <li>
-              <a
-                href={destinations.accountSettings}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span>Account settings</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-            </li>
-            <li>
-              <a
-                href={destinations.onboarding}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span>Onboarding</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-            </li>
-            <li>
-              <a
-                href={destinations.help}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span>Sharehaus help</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-            </li>
+            {destinationsList.map((destination) => (
+              <li key={destination.href}>
+                <a
+                  href={destination.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>{destination.label}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))}
           </ul>
         </section>
       </div>

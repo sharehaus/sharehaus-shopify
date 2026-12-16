@@ -14,7 +14,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   return { shop, destinations: getMerchantDestinations() };
 };
 
-const faqs = [
+const baseFaqs = [
   {
     id: "products",
     question: "Where do I create products and artwork?",
@@ -33,16 +33,21 @@ const faqs = [
     answer:
       "Orders paid in Shopify will appear with Sharehaus fulfillment status once your Sharehaus account is securely connected and order sync is enabled. Statuses include Received, Payment authorized, In production, Shipped and Requires attention, with tracking shown only after Sharehaus confirms shipment.",
   },
-  {
-    id: "connection",
-    question: "Why is my Sharehaus account not connected yet?",
-    answer:
-      "Secure account linking is being enabled between Shopify and Sharehaus. Until then, you can manage your Sharehaus account and products directly in Sharehaus Studio. No passwords or API credentials should ever be pasted into a URL or chat.",
-  },
 ];
 
 export default function HelpPage() {
   const { shop, destinations } = useLoaderData<typeof loader>();
+  const isWorkspace = destinations.mode === "workspace";
+  const faqs = [
+    ...baseFaqs,
+    {
+      id: "connection",
+      question: "Why is my Sharehaus account not connected yet?",
+      answer: isWorkspace
+        ? "Secure account linking is being enabled between Shopify and Sharehaus. Until then, you can manage your Sharehaus account and products directly in the Sharehaus Workspace. New accounts are set up through Sharehaus intake while direct intake from Shopify is being prepared. No passwords or API credentials should ever be pasted into a URL or chat."
+        : "Secure account linking is being enabled between Shopify and Sharehaus. Until then, you can manage your Sharehaus account and products directly in Sharehaus Studio. No passwords or API credentials should ever be pasted into a URL or chat.",
+    },
+  ];
 
   return (
     <s-page inlineSize="large">
@@ -78,18 +83,19 @@ export default function HelpPage() {
           <article className="sh-support-card">
             <span className="sh-support-card__icon" aria-hidden="true">◈</span>
             <div>
-              <h2>Sharehaus help centre</h2>
+              <h2>{isWorkspace ? "Sharehaus Workspace" : "Sharehaus help centre"}</h2>
               <p>
-                Open the help page inside your Sharehaus Studio account for
-                documented guides.
+                {isWorkspace
+                  ? "Open your Sharehaus Workspace to manage products, orders, payments and settings."
+                  : "Open the help page inside your Sharehaus Studio account for documented guides."}
               </p>
               <a
                 className="sh-button sh-button--secondary sh-button--small"
-                href={destinations.help}
+                href={isWorkspace ? destinations.workspace : destinations.help}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Open Sharehaus help
+                {isWorkspace ? "Open Sharehaus Workspace" : "Open Sharehaus help"}
                 <span aria-hidden="true">↗</span>
               </a>
             </div>
@@ -97,10 +103,11 @@ export default function HelpPage() {
           <article className="sh-support-card">
             <span className="sh-support-card__icon" aria-hidden="true">✦</span>
             <div>
-              <h2>Getting started</h2>
+              <h2>{isWorkspace ? "New to Sharehaus?" : "Getting started"}</h2>
               <p>
-                New to Sharehaus? Start with the guided onboarding experience
-                in Sharehaus Studio.
+                {isWorkspace
+                  ? "Visit sharehaus.coffee to learn about the business and start the onboarding process."
+                  : "New to Sharehaus? Start with the guided onboarding experience in Sharehaus Studio."}
               </p>
               <a
                 className="sh-button sh-button--secondary sh-button--small"
@@ -108,7 +115,7 @@ export default function HelpPage() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Open onboarding
+                {isWorkspace ? "Open sharehaus.coffee" : "Open onboarding"}
                 <span aria-hidden="true">↗</span>
               </a>
             </div>

@@ -34,26 +34,33 @@ registration.
 | UI and assets | Official Shopify React Router conventions with App Bridge navigation and Polaris 2 web components; locally served Sharehaus brand assets and original product imagery; no WordPress admin chrome, Tailwind/shadcn, or storefront assets. |
 | Verification | `npm run typecheck`, `npm run lint`, `npm test`, `npx prisma validate`, `npm run build`, `npx shopify app config validate`; visual/responsive Playwright review and Shopify development-store checks on **Sharehaus Integration Test** (`sharehaus-integration-test.myshopify.com`). |
 
-## Current scope and status (v0.0.005)
+## Current scope and status (v0.0.006)
 
-The merchant experience foundation is implemented:
+The merchant experience is aligned as a **Sharehaus-Workspace-compatible
+Shopify bridge**:
 
 - **Welcome state:** branded welcome experience with the approved headline, CTAs,
   Coffee/Apparel/Drinkware categories, Create → Publish → Sell → We fulfill
   process and Shopify-vs-Sharehaus payment explanation.
+- **WordPress Workspace first:** default `SHAREHAUS_PORTAL_MODE=workspace`
+  opens the configured WordPress Sharehaus Workspace and verified admin
+  destinations in **separate browser tabs** (Workspace launcher, Products,
+  Product Editor, Sales Channels, Commerce Gateway, WordPress profile).
+  New-merchant “Get started” goes to the corporate `https://sharehaus.coffee`
+  site for manual intake while direct Shopify intake is being prepared.
+- **Studio retained for later:** the original Sharehaus Studio onboarding
+  destinations remain intact behind `SHAREHAUS_PORTAL_MODE=studio` and
+  `SHAREHAUS_STUDIO_URL`; no Studio code was removed.
 - **Guided onboarding checklist and established dashboard:** implemented with
   real-data-only state derivation, completion rules, blocked reasons, progress
   refresh on return, metrics, guidance and no fabricated data. Runtime currently
   renders the welcome state because secure account linking is not yet available
   from Commerce Gateway.
 - **Lean secondary routes:** Products, Orders, Settings, Help & Support and
-  Connect explain and link to existing Sharehaus Studio destinations. Product
-  creation/artwork, publication/Sales Channels management and fulfillment
-  payment setup remain in Sharehaus and are not duplicated in Shopify.
-- **Verified destinations:** Sharehaus Studio onboarding/login/dashboard,
-  account settings and help routes (`studio.sharehaus.coffee`), plus
-  `support@sharehaus.coffee`. The base URL can be overridden with an HTTPS
-  `SHAREHAUS_STUDIO_URL`.
+  Connect explain and link to existing Sharehaus Workspace destinations.
+  Product creation/artwork, publication/Sales Channels management and
+  fulfillment payment setup remain in Sharehaus and are not duplicated in
+  Shopify.
 - **Gateway foundations:** typed server-only `GatewayClient` for the published
   `sharehaus-commerce-gateway/v1` envelope/auth/error contract, pure merchant
   state/status mapping, and safe destination normalization.
@@ -130,7 +137,10 @@ npm run build
 | `SHOPIFY_API_SECRET` | Yes | Existing app Client Secret; store only in `.env` locally or Coolify secrets in production. |
 | `SHOPIFY_APP_URL` | Yes | Public HTTPS app URL (injected as the dev tunnel URL by CLI in dev; Coolify public URL in production). |
 | `SCOPES` | Runtime | Comma-separated scopes; empty until Shopify product/order features are enabled. Keep aligned with `shopify.app.toml`. |
-| `SHAREHAUS_STUDIO_URL` | No | HTTPS base URL for verified Sharehaus Studio destinations; defaults to `https://studio.sharehaus.coffee`. Credentials/query strings are rejected. |
+| `SHAREHAUS_PORTAL_MODE` | No | `workspace` (default) for the WordPress Workspace bridge or `studio` to retain the future Studio onboarding destinations. |
+| `SHAREHAUS_WORKSPACE_URL` | No | Temporary HTTPS tenant base for the WordPress Workspace; defaults to the verified staging subsite `https://francescos.sharehaus.staging.wpmudev.host`. Credentials/query strings are rejected. |
+| `SHAREHAUS_CORPORATE_URL` | No | HTTPS corporate site for new-merchant onboarding intake; defaults to `https://sharehaus.coffee`. |
+| `SHAREHAUS_STUDIO_URL` | No | HTTPS Studio base used only when `SHAREHAUS_PORTAL_MODE=studio`; defaults to `https://studio.sharehaus.coffee`. |
 | `PORT` | No | Local/production listen port; defaults to `3000`. |
 | `NODE_ENV` | No | Set to `production` in production/Coolify. |
 

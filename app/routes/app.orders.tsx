@@ -93,7 +93,7 @@ export default function OrdersPage() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Open Sharehaus Studio
+                Open {destinations.portalName}
                 <span aria-hidden="true">↗</span>
               </a>
             </div>

@@ -37,6 +37,7 @@ const productSteps = [
 
 export default function ProductsPage() {
   const { shop, destinations } = useLoaderData<typeof loader>();
+  const isWorkspace = destinations.mode === "workspace";
 
   return (
     <s-page inlineSize="large">
@@ -53,11 +54,11 @@ export default function ProductsPage() {
         >
           <a
             className="sh-button sh-button--primary"
-            href={destinations.dashboard}
+            href={destinations.workspace}
             target="_blank"
             rel="noopener noreferrer"
           >
-            Open Sharehaus Studio
+            Open {destinations.portalName}
             <span aria-hidden="true">↗</span>
           </a>
         </PageIntro>
@@ -100,13 +101,44 @@ export default function ProductsPage() {
             </li>
           </ul>
           <div className="sh-inline-actions">
+            {isWorkspace ? (
+              <>
+                <a
+                  className="sh-button sh-button--secondary sh-button--small"
+                  href={destinations.products}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Products catalog
+                  <span aria-hidden="true">↗</span>
+                </a>
+                <a
+                  className="sh-button sh-button--secondary sh-button--small"
+                  href={destinations.productEditor}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Product Editor
+                  <span aria-hidden="true">↗</span>
+                </a>
+                <a
+                  className="sh-button sh-button--secondary sh-button--small"
+                  href={destinations.salesChannels}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Sales Channels
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </>
+            ) : null}
             <a
               className="sh-button sh-button--secondary sh-button--small"
               href={destinations.onboarding}
               target="_blank"
               rel="noopener noreferrer"
             >
-              Open Sharehaus onboarding
+              {isWorkspace ? "Sharehaus onboarding" : "Open Sharehaus onboarding"}
               <span aria-hidden="true">↗</span>
             </a>
             <Link

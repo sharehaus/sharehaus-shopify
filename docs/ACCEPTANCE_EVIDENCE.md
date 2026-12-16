@@ -134,3 +134,51 @@ fulfillment payment setup remain in existing Sharehaus interfaces.
   screens remain honest not-connected/unavailable states.
 - Public App Store submission, live manufacturing/payment activity, product
   publishing and Shopify order ingestion were intentionally not performed.
+
+## Workspace-first bridge realignment — v0.0.006 (2026-12-16)
+
+**Scope:** Realign the Shopify bridge app around the WordPress **Sharehaus
+Workspace** as the default ecosystem destination while preserving the existing
+Studio onboarding implementation for a future launch.
+
+### Implemented
+
+- Added configurable portal mode: `SHAREHAUS_PORTAL_MODE=workspace` (default)
+  and `studio` (retained Studio onboarding routes unchanged).
+- Workspace mode derives verified destinations from `SHAREHAUS_WORKSPACE_URL`
+  (default staging subsite `https://francescos.sharehaus.staging.wpmudev.host`):
+  Workspace launcher, Products catalog, Product Editor, Sales Channels,
+  Commerce Gateway, WordPress profile and support.
+- New-merchant “Get started with Sharehaus” routes to corporate
+  `https://sharehaus.coffee` (`SHAREHAUS_CORPORATE_URL`) for manual intake.
+- All external Workspace/WordPress links and direct admin destinations open in
+  separate browser tabs with `target="_blank" rel="noopener noreferrer"`; no
+  iframe embedding or URL credentials.
+- Updated copy in Connect, Products, Orders, Settings, Help, Dashboard and
+  checklist actions to identify the active portal dynamically.
+- Preserved Studio destinations, design system, assets, Gateway client,
+  checklist/dashboard foundations and all previous functionality.
+
+### Verification results
+
+| Check | Command / method | Result |
+|---|---|---|
+| Typecheck | `npm run typecheck` | PASS |
+| Lint | `npm run lint` | PASS |
+| Tests | `npm test` | PASS — 38 passed, 0 failed (10 smoke + 28 unit) |
+| Prisma schema | `DATABASE_URL=... npx prisma validate` | PASS |
+| Shopify app config | `npx shopify app config validate` | PASS |
+| Production build | `npm run build` | PASS |
+| Playwright Workspace-mode review | Chromium 1255 against local built UI harness, desktop 1440×1000 and mobile 390×844 | PASS — 8 views rendered, no console/page errors, no horizontal overflow |
+| Link/tab audit | Playwright DOM audit of all rendered external anchors | PASS — all external links use `_blank` + `noopener noreferrer`; no Studio references in default Workspace mode; expected Workspace/corporate links present |
+| Screenshots | `docs/screenshots/preview-*.jpg` refreshed | Workspace-mode desktop views + mobile onboarding refreshed |
+
+### Notes
+
+- Studio remains available only when explicitly configured with
+  `SHAREHAUS_PORTAL_MODE=studio` and `SHAREHAUS_STUDIO_URL`.
+- Staging Workspace activation/role scope remains a WordPress-side preflight
+  prerequisite; this Shopify change does not modify the Workspace module.
+- Commerce Gateway account handshake, tenant-aware destination contract,
+  read-only readiness and order-sync confirmation remain pending; see
+  `docs/GATEWAY_CONTRACT_REQUEST.md`.

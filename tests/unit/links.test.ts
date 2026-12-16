@@ -2,63 +2,152 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  DEFAULT_CORPORATE_URL,
   DEFAULT_STUDIO_BASE_URL,
+  DEFAULT_WORKSPACE_BASE_URL,
   SUPPORT_EMAIL,
   getMerchantDestinations,
+  normalizeCorporateBaseUrl,
   normalizeStudioBaseUrl,
+  normalizeWorkspaceBaseUrl,
+  parsePortalMode,
 } from "../../app/lib/merchant/links.ts";
 
-test("merchant destinations point at the verified Sharehaus Studio routes", () => {
+test("Workspace is the default portal and points at the verified WordPress destinations", () => {
   const destinations = getMerchantDestinations({});
 
-  assert.equal(destinations.baseUrl, DEFAULT_STUDIO_BASE_URL);
-  assert.equal(destinations.onboarding, "https://studio.sharehaus.coffee/onboarding");
-  assert.equal(destinations.signIn, "https://studio.sharehaus.coffee/login");
-  assert.equal(destinations.dashboard, "https://studio.sharehaus.coffee/dashboard");
+  assert.equal(destinations.mode, "workspace");
+  assert.equal(destinations.portalName, "Sharehaus Workspace");
+  assert.equal(destinations.baseUrl, DEFAULT_WORKSPACE_BASE_URL);
+  assert.equal(destinations.corporate, "https://sharehaus.coffee");
+  assert.equal(destinations.onboarding, DEFAULT_CORPORATE_URL);
+  assert.equal(
+    destinations.workspace,
+    "https://francescos.sharehaus.staging.wpmudev.host/wp-admin/index.php?page=sharehaus-workspace",
+  );
+  assert.equal(destinations.signIn, destinations.workspace);
+  assert.equal(destinations.dashboard, destinations.workspace);
+  assert.equal(destinations.help, destinations.workspace);
+  assert.equal(
+    destinations.products,
+    "https://francescos.sharehaus.staging.wpmudev.host/wp-admin/edit.php?post_type=product",
+  );
+  assert.equal(
+    destinations.productEditor,
+    "https://francescos.sharehaus.staging.wpmudev.host/wp-admin/edit.php?post_type=product&page=sharehaus-product-editor",
+  );
+  assert.equal(
+    destinations.salesChannels,
+    "https://francescos.sharehaus.staging.wpmudev.host/wp-admin/admin.php?page=sharehaus-sales-channels",
+  );
+  assert.equal(
+    destinations.commerceGateway,
+    "https://francescos.sharehaus.staging.wpmudev.host/wp-admin/admin.php?page=sharehaus-commerce-gateway",
+  );
   assert.equal(
     destinations.accountSettings,
-    "https://studio.sharehaus.coffee/dashboard/account",
+    "https://francescos.sharehaus.staging.wpmudev.host/wp-admin/profile.php",
   );
-  assert.equal(destinations.help, "https://studio.sharehaus.coffee/dashboard/help");
   assert.equal(destinations.supportEmail, `mailto:${SUPPORT_EMAIL}`);
 });
 
-test("studio base URL accepts a safe HTTPS override and trims trailing slashes", () => {
+test("Workspace mode accepts safe overrides and trims trailing slashes", () => {
   const destinations = getMerchantDestinations({
+    SHAREHAUS_WORKSPACE_URL: "https://merchant.example.test///",
+    SHAREHAUS_CORPORATE_URL: "https://sharehaus.example.test///",
+  });
+
+  assert.equal(destinations.baseUrl, "https://merchant.example.test");
+  assert.equal(
+    destinations.workspace,
+    "https://merchant.example.test/wp-admin/index.php?page=sharehaus-workspace",
+  );
+  assert.equal(destinations.corporate, "https://sharehaus.example.test");
+  assert.equal(destinations.onboarding, "https://sharehaus.example.test");
+});
+
+test("Studio mode keeps the original Studio onboarding destinations intact", () => {
+  const destinations = getMerchantDestinations({
+    SHAREHAUS_PORTAL_MODE: "studio",
     SHAREHAUS_STUDIO_URL: "https://staging.sharehaus.coffee///",
   });
 
+  assert.equal(destinations.mode, "studio");
+  assert.equal(destinations.portalName, "Sharehaus Studio");
   assert.equal(destinations.baseUrl, "https://staging.sharehaus.coffee");
   assert.equal(
     destinations.onboarding,
     "https://staging.sharehaus.coffee/onboarding",
   );
+  assert.equal(destinations.signIn, "https://staging.sharehaus.coffee/login");
+  assert.equal(
+    destinations.dashboard,
+    "https://staging.sharehaus.coffee/dashboard",
+  );
+  assert.equal(
+    destinations.accountSettings,
+    "https://staging.sharehaus.coffee/dashboard/account",
+  );
+  assert.equal(
+    destinations.help,
+    "https://staging.sharehaus.coffee/dashboard/help",
+  );
 });
 
-test("studio base URL rejects credentials, non-HTTPS and malformed values", () => {
-  assert.equal(normalizeStudioBaseUrl("http://studio.sharehaus.coffee"), DEFAULT_STUDIO_BASE_URL);
-  assert.equal(normalizeStudioBaseUrl("https://user:pass@studio.sharehaus.coffee"), DEFAULT_STUDIO_BASE_URL);
-  assert.equal(normalizeStudioBaseUrl("javascript:alert(1)"), DEFAULT_STUDIO_BASE_URL);
-  assert.equal(normalizeStudioBaseUrl("not a url"), DEFAULT_STUDIO_BASE_URL);
+test("portal mode defaults to Workspace for unknown values", () => {
+  assert.equal(parsePortalMode(undefined), "workspace");
+  assert.equal(parsePortalMode(" STUDIO "), "studio");
+  assert.equal(parsePortalMode("workspace"), "workspace");
+  assert.equal(parsePortalMode("something-else"), "workspace");
+});
+
+test("base URLs reject credentials, non-HTTPS, queries, fragments and malformed values", () => {
   assert.equal(
-    normalizeStudioBaseUrl("https://studio.sharehaus.coffee/?token=secret"),
+    normalizeWorkspaceBaseUrl("http://francescos.sharehaus.staging.wpmudev.host"),
+    DEFAULT_WORKSPACE_BASE_URL,
+  );
+  assert.equal(
+    normalizeWorkspaceBaseUrl("https://user:pass@francescos.sharehaus.staging.wpmudev.host"),
+    DEFAULT_WORKSPACE_BASE_URL,
+  );
+  assert.equal(
+    normalizeWorkspaceBaseUrl("javascript:alert(1)"),
+    DEFAULT_WORKSPACE_BASE_URL,
+  );
+  assert.equal(
+    normalizeWorkspaceBaseUrl("not a url"),
+    DEFAULT_WORKSPACE_BASE_URL,
+  );
+  assert.equal(
+    normalizeWorkspaceBaseUrl("https://francescos.sharehaus.staging.wpmudev.host/?token=secret"),
+    DEFAULT_WORKSPACE_BASE_URL,
+  );
+  assert.equal(
+    normalizeWorkspaceBaseUrl("https://francescos.sharehaus.staging.wpmudev.host/#/fragment"),
+    DEFAULT_WORKSPACE_BASE_URL,
+  );
+  assert.equal(
+    normalizeStudioBaseUrl("http://studio.sharehaus.coffee"),
     DEFAULT_STUDIO_BASE_URL,
   );
   assert.equal(
-    normalizeStudioBaseUrl("https://studio.sharehaus.coffee/#/fragment"),
-    DEFAULT_STUDIO_BASE_URL,
+    normalizeCorporateBaseUrl("http://sharehaus.coffee"),
+    DEFAULT_CORPORATE_URL,
   );
 });
 
 test("every generated destination is an allowlisted HTTPS or mailto URL with no credentials", () => {
-  const destinations = getMerchantDestinations({
-    SHAREHAUS_STUDIO_URL: "https://studio.sharehaus.coffee",
-  });
+  for (const env of [
+    {},
+    { SHAREHAUS_PORTAL_MODE: "studio" },
+  ]) {
+    const destinations = getMerchantDestinations(env);
 
-  for (const [key, value] of Object.entries(destinations)) {
-    if (key === "baseUrl") continue;
-    assert.match(value, /^(https:\/\/|mailto:)/);
-    assert.doesNotMatch(value, /@.*@/);
-    assert.doesNotMatch(value, /token=|secret=|password=|api[_-]?key=/i);
+    for (const [key, value] of Object.entries(destinations)) {
+      if (key === "baseUrl" || key === "mode" || key === "portalName") continue;
+      assert.match(value, /^(https:\/\/|mailto:)/, `${key}: ${value}`);
+      assert.doesNotMatch(value, /@.*@/);
+      assert.doesNotMatch(value, /token=|secret=|password=|api[_-]?key=/i);
+    }
   }
 });

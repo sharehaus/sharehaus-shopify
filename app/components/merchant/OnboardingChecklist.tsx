@@ -31,7 +31,9 @@ function ActionLink({
         target="_blank"
         rel="noopener noreferrer"
       >
-        {action.label}
+        {action.destination === "dashboard"
+          ? `Open ${destinations.portalName}`
+          : action.label}
         <span aria-hidden="true">↗</span>
       </a>
     );

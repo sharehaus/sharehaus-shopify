@@ -16,7 +16,10 @@
 
 - `DATABASE_URL` — PostgreSQL connection string used by Prisma.
 - `SHOPIFY_API_KEY`, `SHOPIFY_API_SECRET`, `SHOPIFY_APP_URL`, `SCOPES` — injected by Shopify CLI during `shopify app dev`; supplied by the Coolify environment in production.
-- `SHAREHAUS_STUDIO_URL` — optional HTTPS override for verified Sharehaus Studio destinations.
+- `SHAREHAUS_PORTAL_MODE` — `workspace` (default) or `studio` for the retained future Studio launch.
+- `SHAREHAUS_WORKSPACE_URL` — HTTPS base URL for the temporary WordPress Workspace tenant (defaults to the verified staging subsite).
+- `SHAREHAUS_CORPORATE_URL` — HTTPS corporate site used for new-merchant onboarding intake.
+- `SHAREHAUS_STUDIO_URL` — Studio base URL used only when `SHAREHAUS_PORTAL_MODE=studio`.
 - Local `.env` is gitignored; commit only `.env.example` placeholders.
 
 ## Fixtures and cleanup

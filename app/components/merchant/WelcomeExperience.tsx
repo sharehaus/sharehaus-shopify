@@ -98,8 +98,9 @@ export function WelcomeExperience({
               </Link>
             </div>
             <p className="sh-hero__note">
-              Already building with Sharehaus? You can connect your account from
-              Connection settings at any time.
+              {destinations.mode === "workspace"
+                ? "New accounts are set up through Sharehaus intake. Existing merchants can connect or open Sharehaus Workspace from Connection settings."
+                : "Already building with Sharehaus? You can connect your account from Connection settings at any time."}
             </p>
           </div>
           <div className="sh-hero__media">

@@ -167,19 +167,14 @@ export function MerchantDashboard({
               </Link>
             </li>
             <li>
-              <a
-                className="sh-manage-row"
-                href={destinations.help}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <Link to="/app/help" className="sh-manage-row">
                 <span className="sh-manage-row__icon" aria-hidden="true">?</span>
                 <span className="sh-manage-row__copy">
                   <strong>Help &amp; support</strong>
                   <span>Open Sharehaus help or contact support</span>
                 </span>
-                <span className="sh-manage-row__arrow" aria-hidden="true">↗</span>
-              </a>
+                <span className="sh-manage-row__arrow" aria-hidden="true">›</span>
+              </Link>
             </li>
           </ul>
         </section>
@@ -192,7 +187,7 @@ export function MerchantDashboard({
               target="_blank"
               rel="noopener noreferrer"
             >
-              Open your Sharehaus account
+              Open your {destinations.portalName} account settings
             </a>
             .
           </p>

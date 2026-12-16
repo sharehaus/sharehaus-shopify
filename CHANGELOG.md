@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.0.006 — 2026-12-16
+
+- Realigned the Shopify bridge around the WordPress **Sharehaus Workspace**
+  by default: `SHAREHAUS_PORTAL_MODE=workspace` derives Workspace, Products,
+  Product Editor, Sales Channels, Commerce Gateway and profile links from the
+  configured WordPress tenant base (`SHAREHAUS_WORKSPACE_URL`).
+- Routed new-merchant “Get started with Sharehaus” and help onboarding links to
+  the corporate `https://sharehaus.coffee` site while manual intake is in use.
+- Kept the original Sharehaus Studio onboarding destinations intact behind
+  `SHAREHAUS_PORTAL_MODE=studio` and `SHAREHAUS_STUDIO_URL` for the future
+  Studio launch.
+- Updated merchant copy and link buttons to open Workspace/direct WordPress
+  admin destinations in separate browser tabs; no iframe embedding or
+  credential handoff in URLs.
+- Added Workspace/Studio/corporate URL validation and destination tests; updated
+  product, orders, settings and help guidance for Workspace.
+
 ## 0.0.005 — 2026-12-16
 
 - Replaced the scaffold home with the Sharehaus merchant experience: branded
